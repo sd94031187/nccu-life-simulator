@@ -77,14 +77,24 @@ export function EndingModal({
               </p>
             </div>
 
-            {/* 評級印章 */}
-            <div className="flex h-20 w-20 flex-col items-center justify-center rounded-2xl border-2 border-nccu-gold bg-white/10 backdrop-blur-sm">
-              <span className="text-[10px] font-bold tracking-widest text-nccu-gold-light">
-                評級
-              </span>
-              <span className="font-serif text-3xl font-black text-white">
-                {ending.rank}
-              </span>
+            {/* 評級印章與政大校徽 */}
+            <div className="flex items-center gap-3">
+              <div className="hidden h-16 w-16 items-center justify-center rounded-full border border-nccu-gold/80 bg-white/95 p-1.5 shadow-md sm:flex">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/nccu-crest.png"
+                  alt="國立政治大學校徽"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="flex h-20 w-20 flex-col items-center justify-center rounded-2xl border-2 border-nccu-gold bg-white/10 backdrop-blur-sm">
+                <span className="text-[10px] font-bold tracking-widest text-nccu-gold-light">
+                  評級
+                </span>
+                <span className="font-serif text-3xl font-black text-white">
+                  {ending.rank}
+                </span>
+              </div>
             </div>
           </div>
         </div>

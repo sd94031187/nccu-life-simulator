@@ -26,7 +26,13 @@ export function LeftSidebar({
       {/* 角色學生證卡片 */}
       <div className="paper-card card-gold-frame rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between border-b border-nccu-navy/10 pb-2">
-          <span className="text-[11px] font-bold tracking-[0.14em] text-nccu-navy">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-nccu-navy">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/nccu-crest.png"
+              alt="政大校徽"
+              className="h-4 w-4 object-contain"
+            />
             政大學生證
           </span>
           <div className="flex items-center gap-1.5">
@@ -86,13 +92,13 @@ export function LeftSidebar({
           </div>
         </div>
 
-        {/* 快速切換知名政大校友頭像抽屜 */}
+        {/* 快速切換 13 位知名政大校友／創校傳奇頭像抽屜 */}
         {showAvatarPicker && (
-          <div className="mt-3 rounded-xl border border-nccu-gold/50 bg-white/90 p-2.5">
+          <div className="mt-3 rounded-xl border border-nccu-gold/50 bg-white/95 p-2.5">
             <p className="mb-1.5 text-[10px] font-bold text-nccu-navy">
-              選擇知名政大校友大頭貼：
+              選擇政大知名校友／傳奇大頭貼（共 {NCCU_ALUMNI_AVATARS.length} 位）：
             </p>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid max-h-44 grid-cols-4 gap-1.5 overflow-y-auto pr-0.5">
               {NCCU_ALUMNI_AVATARS.map((alumni) => {
                 const selected = profile.avatar.id === alumni.id;
                 return (

@@ -4,12 +4,13 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Building2,
   Dices,
-  GraduationCap,
   RefreshCw,
   Sparkles,
   Users,
 } from "lucide-react";
+import { CampusBgTheme } from "@/components/CampusBackdrop";
 import { NCCU_ALUMNI_AVATARS, pickAlumniForCollege } from "@/data/nccuAlumni";
 import {
   drawWeightedCollegeAndDepartment,
@@ -21,6 +22,8 @@ import { AlumniAvatar, PlayerProfile, Trait } from "@/types/game";
 
 interface IntroDrawScreenProps {
   onStartGame: (profile: PlayerProfile) => void;
+  bgTheme: CampusBgTheme;
+  onToggleBgTheme: () => void;
 }
 
 function drawWeightedProfile(name: string): PlayerProfile {
@@ -41,7 +44,11 @@ function drawWeightedProfile(name: string): PlayerProfile {
   };
 }
 
-export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
+export function IntroDrawScreen({
+  onStartGame,
+  bgTheme,
+  onToggleBgTheme,
+}: IntroDrawScreenProps) {
   const [studentName, setStudentName] = useState<string>("林木柵");
   const [drawnProfile, setDrawnProfile] = useState<PlayerProfile | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
@@ -72,24 +79,43 @@ export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
   const previewStats = drawnProfile ? computeInitialStats(drawnProfile) : null;
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      {/* 頂部學院紋章飾條 */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8">
+      {/* 右上角校園背景切換按鈕 */}
+      <div className="fixed right-4 top-4 z-30">
+        <button
+          type="button"
+          onClick={onToggleBgTheme}
+          className="inline-flex items-center gap-1.5 rounded-full border border-nccu-gold/70 bg-nccu-paper-card/90 px-3.5 py-1.5 text-xs font-bold text-nccu-navy shadow-card backdrop-blur-md transition hover:border-nccu-burgundy hover:text-nccu-burgundy"
+        >
+          <Building2 className="h-3.5 w-3.5 text-nccu-burgundy" />
+          校園背景：{bgTheme === "commerce" ? "商學院外觀" : "行政大樓"}（點我切換）
+        </button>
+      </div>
+
+      {/* 頂部政大官方校徽與主標題 */}
       <motion.div
         initial={{ opacity: 0, y: -18 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-6 text-center"
+        className="mb-5 flex flex-col items-center text-center"
       >
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-nccu-gold/60 bg-nccu-paper-card/90 px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-nccu-navy shadow-sm">
-          <GraduationCap className="h-4 w-4 text-nccu-burgundy" />
-          NATIONAL CHENGCHI UNIVERSITY・LIFE SIMULATOR
+        <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full border-2 border-nccu-gold bg-white/95 p-2 shadow-card">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/nccu-crest.png"
+            alt="國立政治大學校徽"
+            className="h-full w-full object-contain"
+          />
         </div>
-        <h1 className="font-serif text-4xl font-black tracking-wide text-nccu-navy sm:text-5xl">
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-nccu-gold/60 bg-nccu-paper-card/90 px-4 py-1 text-[11px] font-bold tracking-[0.2em] text-nccu-navy shadow-sm">
+          NATIONAL CHENGCHI UNIVERSITY・親愛精誠
+        </div>
+        <h1 className="font-serif text-4xl font-black tracking-wide text-nccu-navy drop-shadow-sm sm:text-5xl">
           政大人的一生
         </h1>
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-nccu-ink-muted sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-nccu-ink sm:text-base">
           依據政大各系真實大學部在學人數加權抽籤！每個科系都有專屬實習與國考路線，
           <br className="hidden sm:inline" />
-          下學期還能拚雙主修／輔系與大二海外交換（必延畢），守住肝指數與精神狀態邁向畢業！
+          下學期還能拚 114 學年真實通過率的雙主修／輔系與大二海外交換（必延畢）！
         </p>
       </motion.div>
 
@@ -334,7 +360,7 @@ export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-bold text-nccu-navy">
-                        代表你的政大知名校友大頭貼（已隨機配對，也可點擊自由切換）
+                        代表你的政大知名校友／創校傳奇大頭貼（共 {NCCU_ALUMNI_AVATARS.length} 位可自由切換）
                       </span>
                       <p className="text-[11px] text-nccu-ink-muted">
                         目前頭像：
@@ -346,7 +372,7 @@ export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                     {NCCU_ALUMNI_AVATARS.map((alumni) => {
                       const active = drawnProfile.avatar.id === alumni.id;
                       return (
@@ -354,7 +380,7 @@ export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
                           key={alumni.id}
                           type="button"
                           onClick={() => handleSelectAlumni(alumni)}
-                          className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition ${
+                          className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition ${
                             active
                               ? "border-nccu-burgundy bg-nccu-burgundy/10 ring-2 ring-nccu-burgundy/25"
                               : "border-nccu-navy/12 bg-nccu-paper/70 hover:border-nccu-navy/40"
@@ -364,14 +390,14 @@ export function IntroDrawScreen({ onStartGame }: IntroDrawScreenProps) {
                           <img
                             src={alumni.imagePath}
                             alt={alumni.name}
-                            className="h-9 w-9 rounded-lg object-cover object-top shadow-sm"
+                            className="h-9 w-9 shrink-0 rounded-lg object-cover object-top shadow-sm"
                           />
-                          <div>
-                            <div className="text-xs font-bold text-nccu-navy">
-                              {alumni.name}
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-bold text-nccu-navy">
+                              {alumni.name.split("（")[0]}
                             </div>
-                            <div className="text-[10px] text-nccu-ink-muted">
-                              {alumni.nccuBackground.slice(0, 8)}
+                            <div className="truncate text-[10px] text-nccu-ink-muted">
+                              {alumni.nccuBackground.slice(0, 7)}
                             </div>
                           </div>
                         </button>

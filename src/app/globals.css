@@ -5,23 +5,23 @@
 @layer base {
   body {
     background-color: #f7f3eb;
-    background-image:
-      radial-gradient(circle at 12% 10%, rgba(22, 43, 73, 0.06) 0%, transparent 42%),
-      radial-gradient(circle at 88% 85%, rgba(124, 29, 46, 0.06) 0%, transparent 45%),
-      radial-gradient(rgba(22, 43, 73, 0.04) 1px, transparent 0);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
-    background-attachment: fixed;
   }
 }
 
-/* 桌遊卡牌和紙微紋理邊框 */
+/* 桌遊卡牌和紙半透明霧面質感（讓後方的政大建築水彩繪畫若隱若現） */
 .paper-card {
-  background: linear-gradient(180deg, #fdfbf6 0%, #f8f3e8 100%);
-  border: 1px solid rgba(22, 43, 73, 0.14);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 246, 0.91) 0%,
+    rgba(248, 243, 232, 0.89) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(22, 43, 73, 0.16);
   box-shadow:
-    0 8px 24px -6px rgba(22, 43, 73, 0.11),
-    0 2px 6px -1px rgba(22, 43, 73, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 10px 28px -6px rgba(22, 43, 73, 0.14),
+    0 2px 8px -1px rgba(22, 43, 73, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 /* 精緻金色內框裝飾（輕小說與桌遊牌面感） */
@@ -32,7 +32,7 @@
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(198, 161, 91, 0.28);
+  border: 1px solid rgba(198, 161, 91, 0.32);
   border-radius: inherit;
   pointer-events: none;
 }

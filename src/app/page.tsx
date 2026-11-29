@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Award, GraduationCap, RotateCcw, Sparkles } from "lucide-react";
+import { Award, Building2, RotateCcw, Sparkles } from "lucide-react";
+import { CampusBackdrop, CampusBgTheme } from "@/components/CampusBackdrop";
 import { CenterStage } from "@/components/CenterStage";
 import { DoubleMajorModal } from "@/components/DoubleMajorModal";
 import { EndingModal } from "@/components/EndingModal";
@@ -16,6 +17,7 @@ export default function HomePage() {
   const game = useGameEngine();
   const [showDoubleMajorModal, setShowDoubleMajorModal] = useState(false);
   const [geminiConnected, setGeminiConnected] = useState(false);
+  const [bgTheme, setBgTheme] = useState<CampusBgTheme>("commerce");
 
   useEffect(() => {
     fetch("/api/gemini/status")
@@ -26,30 +28,48 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
+  const toggleBgTheme = () =>
+    setBgTheme((prev) => (prev === "commerce" ? "admin" : "commerce"));
+
   // 階段一：開局入學抽卡畫面
   if (game.phase === "intro" || !game.profile) {
-    return <IntroDrawScreen onStartGame={game.startNewLife} />;
+    return (
+      <>
+        <CampusBackdrop theme={bgTheme} />
+        <IntroDrawScreen
+          onStartGame={game.startNewLife}
+          bgTheme={bgTheme}
+          onToggleBgTheme={toggleBgTheme}
+        />
+      </>
+    );
   }
 
   // 階段三：提早結束或畢業總結畫面
   if (game.phase === "ending" && game.endingResult) {
     return (
-      <EndingModal
-        profile={game.profile}
-        stats={game.stats}
-        semesterIndex={game.semesterIndex}
-        maxSemesters={game.maxSemesters}
-        ending={game.endingResult.ending}
-        personalizedComment={game.endingResult.personalizedComment}
-        unlockedAchievementIds={game.unlockedAchievementIds}
-        onRestart={game.resetToIntro}
-      />
+      <>
+        <CampusBackdrop theme={bgTheme} />
+        <EndingModal
+          profile={game.profile}
+          stats={game.stats}
+          semesterIndex={game.semesterIndex}
+          maxSemesters={game.maxSemesters}
+          ending={game.endingResult.ending}
+          personalizedComment={game.endingResult.personalizedComment}
+          unlockedAchievementIds={game.unlockedAchievementIds}
+          onRestart={game.resetToIntro}
+        />
+      </>
     );
   }
 
   // 階段二：三欄式響應式主遊戲畫面
   return (
-    <div className="min-h-screen pb-10">
+    <div className="relative min-h-screen pb-10">
+      {/* 全畫面政大校園水彩繪畫背景（商學院外觀 / 行政大樓） */}
+      <CampusBackdrop theme={bgTheme} />
+
       {/* 漂浮數值增減提示動畫 */}
       <FloatingDeltaOverlay items={game.floatingDeltas} />
 
@@ -91,26 +111,31 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* 頂部導覽橫幅 */}
-      <header className="sticky top-0 z-30 border-b border-nccu-navy/12 bg-nccu-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      {/* 頂部導覽橫幅（含政大官方校徽與校園背景切換） */}
+      <header className="sticky top-0 z-30 border-b border-nccu-navy/15 bg-nccu-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-nccu-navy to-nccu-burgundy text-nccu-gold-light shadow-sm">
-              <GraduationCap className="h-5 w-5" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-nccu-gold/80 bg-white/95 p-1 shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/nccu-crest.png"
+                alt="國立政治大學校徽"
+                className="h-full w-full object-contain"
+              />
             </span>
             <div>
               <h1 className="font-serif text-base font-black tracking-wide text-nccu-navy sm:text-lg">
                 政大人的一生
                 <span className="ml-2 hidden text-xs font-medium tracking-wider text-nccu-ink-muted sm:inline">
-                  NCCU Life Simulator
+                  NCCU Life Simulator・親愛精誠
                 </span>
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <span
-              className={`hidden items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold md:inline-flex ${
+              className={`hidden items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold lg:inline-flex ${
                 geminiConnected
                   ? "border-emerald-300 bg-emerald-50/90 text-emerald-800"
                   : "border-nccu-gold/50 bg-white/80 text-nccu-navy"
@@ -121,6 +146,19 @@ export default function HomePage() {
                 ? "Google Gemini AI 即時連線中"
                 : "引擎：本地政大劇本模式 (26事件)"}
             </span>
+
+            {/* 一鍵切換商學院外觀 / 行政大樓水彩背景 */}
+            <button
+              type="button"
+              onClick={toggleBgTheme}
+              title="切換政大校園水彩繪畫背景"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-nccu-gold/70 bg-white/90 px-3 py-1.5 text-xs font-bold text-nccu-navy transition hover:border-nccu-burgundy hover:text-nccu-burgundy"
+            >
+              <Building2 className="h-3.5 w-3.5 text-nccu-burgundy" />
+              <span className="hidden sm:inline">背景：</span>
+              {bgTheme === "commerce" ? "商學院" : "行政大樓"}
+            </button>
+
             <button
               type="button"
               onClick={game.resetToIntro}
