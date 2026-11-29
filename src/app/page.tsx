@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Award, Building2, RotateCcw, Sparkles } from "lucide-react";
+import { BgmPlayer } from "@/components/BgmPlayer";
 import { CampusBackdrop, CampusBgTheme } from "@/components/CampusBackdrop";
 import { CenterStage } from "@/components/CenterStage";
 import { DoubleMajorModal } from "@/components/DoubleMajorModal";
@@ -31,25 +32,21 @@ export default function HomePage() {
   const toggleBgTheme = () =>
     setBgTheme((prev) => (prev === "commerce" ? "admin" : "commerce"));
 
-  // 階段一：開局入學抽卡畫面
-  if (game.phase === "intro" || !game.profile) {
-    return (
-      <>
-        <CampusBackdrop theme={bgTheme} />
+  return (
+    <div className="relative min-h-screen">
+      {/* 全畫面政大校園水彩繪畫背景（商學院外觀 / 行政大樓），跨階段常駐不閃爍 */}
+      <CampusBackdrop theme={bgTheme} />
+
+      {/* 全站常駐《政大校歌》背景音樂播放器（抽卡 → 上學 → 畢業全程不中斷！） */}
+      <BgmPlayer />
+
+      {game.phase === "intro" || !game.profile ? (
         <IntroDrawScreen
           onStartGame={game.startNewLife}
           bgTheme={bgTheme}
           onToggleBgTheme={toggleBgTheme}
         />
-      </>
-    );
-  }
-
-  // 階段三：提早結束或畢業總結畫面
-  if (game.phase === "ending" && game.endingResult) {
-    return (
-      <>
-        <CampusBackdrop theme={bgTheme} />
+      ) : game.phase === "ending" && game.endingResult ? (
         <EndingModal
           profile={game.profile}
           stats={game.stats}
@@ -60,18 +57,10 @@ export default function HomePage() {
           unlockedAchievementIds={game.unlockedAchievementIds}
           onRestart={game.resetToIntro}
         />
-      </>
-    );
-  }
-
-  // 階段二：三欄式響應式主遊戲畫面
-  return (
-    <div className="relative min-h-screen pb-10">
-      {/* 全畫面政大校園水彩繪畫背景（商學院外觀 / 行政大樓） */}
-      <CampusBackdrop theme={bgTheme} />
-
-      {/* 漂浮數值增減提示動畫 */}
-      <FloatingDeltaOverlay items={game.floatingDeltas} />
+      ) : (
+        <div className="pb-14">
+          {/* 漂浮數值增減提示動畫 */}
+          <FloatingDeltaOverlay items={game.floatingDeltas} />
 
       {/* 下學期限定：雙主修／輔系申請彈窗 */}
       <DoubleMajorModal
@@ -223,6 +212,8 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 }
