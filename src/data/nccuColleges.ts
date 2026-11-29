@@ -3,7 +3,7 @@ import { College, DepartmentInfo } from "@/types/game";
 /**
  * 政大七大學院與各科系設定
  * 1) 開局抽籤權重：依據教育部大專校院校務資訊公開平台與政大教務處學士班在學人數統計
- * 2) 雙主修／輔系通過率與核准人數：依據「國立政治大學 114 學年度學士班申請及核准雙主修、輔系人數統計表」精算
+ * 2) 雙主修／輔系抽籤與通過率：100% 依據「國立政治大學 114 學年度學士班申請及核准雙主修、輔系人數統計表」原表人數精算
  */
 export const NCCU_COLLEGES: College[] = [
   {
@@ -14,7 +14,9 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "法律學系",
         enrollment: 740,
+        doubleMajorApplied114: 132,
         doubleMajorApproved114: 20,
+        minorApplied114: 179,
         minorApproved114: 63,
       },
     ],
@@ -23,7 +25,6 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "全新啟用的政大法學院新館（法律系館）寬敞明亮！全校單一科系人數最多，背著小六法拚司律國考，學業起點極高但精神壓力也最緊繃。",
     initialBonus: { gpa: 0.3, san: -10, liver: -5, money: 500 },
-    // 114 學年度：雙主修 20/132 = 15.2%，輔系 63/179 = 35.2%
     doubleMajorMinGpa: 4.2,
     doubleMajorChance: 20 / 132,
     doubleMajorStats114: { applied: 132, approved: 20 },
@@ -40,7 +41,9 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "資訊科學系",
         enrollment: 220,
+        doubleMajorApplied114: 28,
         doubleMajorApproved114: 8,
+        minorApplied114: 82,
         minorApproved114: 8,
       },
     ],
@@ -49,7 +52,6 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "在百年樓與大仁樓之間瘋狂除錯、刷題、做 AI 專題，科技業實習時薪極高，但熬夜寫程式對肝臟極度不友善。",
     initialBonus: { money: 3000, gpa: 0.15, liver: -10, social: -4 },
-    // 114 學年度：雙主修 8/28 = 28.6%，輔系 8/82 = 9.8%
     doubleMajorMinGpa: 3.85,
     doubleMajorChance: 8 / 28,
     doubleMajorStats114: { applied: 28, approved: 8 },
@@ -66,13 +68,17 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "心理學系",
         enrollment: 205,
+        doubleMajorApplied114: 69,
         doubleMajorApproved114: 11,
+        minorApplied114: 124,
         minorApproved114: 17,
       },
       {
         name: "應用數學系",
         enrollment: 190,
+        doubleMajorApplied114: 14,
         doubleMajorApproved114: 13,
+        minorApplied114: 29,
         minorApproved114: 21,
       },
     ],
@@ -81,11 +87,10 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "精實小規模學院，常被校外人士驚訝「政大居然有理學院」！每天往返志希樓與果夫樓練就鋼鐵小腿與冷靜邏輯。",
     initialBonus: { liver: 8, gpa: 0.2, san: 4, social: -6 },
-    // 114 學年度（應數+心理合計）：雙主修 24/83 = 28.9%（心理 11/69 僅 15.9%），輔系 38/153 = 24.8%
     doubleMajorMinGpa: 3.5,
     doubleMajorChance: 24 / 83,
     doubleMajorStats114: { applied: 83, approved: 24 },
-    doubleMajorNote: "心理系競爭超激烈（15.9%），拉低全院雙主修率至 28.9%！",
+    doubleMajorNote: "心理系競爭超激烈（15.9%），應數系則高達 92.9%！",
     minorMinGpa: 3.2,
     minorChance: 38 / 153,
     minorStats114: { applied: 153, approved: 38 },
@@ -98,49 +103,65 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "企業管理學系",
         enrollment: 445,
+        doubleMajorApplied114: 33,
         doubleMajorApproved114: 13,
+        minorApplied114: 30,
         minorApproved114: 3,
       },
       {
         name: "國際經營與貿易學系",
         enrollment: 380,
+        doubleMajorApplied114: 15,
         doubleMajorApproved114: 7,
+        minorApplied114: 79,
         minorApproved114: 10,
       },
       {
         name: "會計學系",
         enrollment: 365,
+        doubleMajorApplied114: 35,
         doubleMajorApproved114: 28,
+        minorApplied114: 39,
         minorApproved114: 30,
       },
       {
         name: "資訊管理學系",
         enrollment: 340,
+        doubleMajorApplied114: 4,
         doubleMajorApproved114: 2,
+        minorApplied114: 23,
         minorApproved114: 6,
       },
       {
         name: "金融學系",
         enrollment: 250,
+        doubleMajorApplied114: 1,
         doubleMajorApproved114: 1,
+        minorApplied114: 29,
         minorApproved114: 19,
       },
       {
         name: "統計學系",
         enrollment: 240,
+        doubleMajorApplied114: 37,
         doubleMajorApproved114: 12,
+        minorApplied114: 57,
         minorApproved114: 15,
       },
       {
         name: "風險管理與保險學系",
         enrollment: 225,
+        doubleMajorApplied114: 20,
         doubleMajorApproved114: 12,
+        minorApplied114: 33,
         minorApproved114: 12,
       },
       {
         name: "財務管理學系",
         enrollment: 205,
+        doubleMajorApplied114: 43,
         doubleMajorApproved114: 6,
+        minorApplied114: 69,
         minorApproved114: 13,
       },
     ],
@@ -149,11 +170,10 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "政大規模最龐大的學院！穿梭於商館與玉山廳之間，個案競賽、摩根大通外商實習與四大事務所全面開卷，荷包與履歷同樣亮眼。",
     initialBonus: { gpa: 0.15, social: 10, money: 2500, san: -5 },
-    // 114 學年度（8 系合計）：雙主修 81/188 = 43.1%（財管僅 14.0%、會計 80.0%），輔系 108/359 = 30.1%
     doubleMajorMinGpa: 4.0,
     doubleMajorChance: 81 / 188,
     doubleMajorStats114: { applied: 188, approved: 81 },
-    doubleMajorNote: "熱門商管戰區！114 學年全院雙主修 43.1%（財管 14%、會計 80%）",
+    doubleMajorNote: "熱門商管戰區！114 學年全院雙主修 43.1%（財管 14.0%、會計 80.0%）",
     minorMinGpa: 3.55,
     minorChance: 108 / 359,
     minorStats114: { applied: 359, approved: 108 },
@@ -166,43 +186,57 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "英國語文學系",
         enrollment: 275,
+        doubleMajorApplied114: 11,
         doubleMajorApproved114: 5,
+        minorApplied114: 30,
         minorApproved114: 29,
       },
       {
         name: "歐洲語文學系",
         enrollment: 275,
+        doubleMajorApplied114: 38,
         doubleMajorApproved114: 9,
+        minorApplied114: 171,
         minorApproved114: 18,
       },
       {
         name: "斯拉夫語文學系",
         enrollment: 190,
+        doubleMajorApplied114: 7,
         doubleMajorApproved114: 6,
+        minorApplied114: 14,
         minorApproved114: 13,
       },
       {
         name: "阿拉伯語文學系",
         enrollment: 170,
+        doubleMajorApplied114: 4,
         doubleMajorApproved114: 3,
+        minorApplied114: 12,
         minorApproved114: 6,
       },
       {
         name: "日本語文學系",
         enrollment: 168,
+        doubleMajorApplied114: 51,
         doubleMajorApproved114: 24,
+        minorApplied114: 292,
         minorApproved114: 282,
       },
       {
         name: "韓國語文學系",
         enrollment: 163,
+        doubleMajorApplied114: 16,
         doubleMajorApproved114: 8,
+        minorApplied114: 121,
         minorApproved114: 73,
       },
       {
         name: "土耳其語文學系",
         enrollment: 110,
+        doubleMajorApplied114: 10,
         doubleMajorApproved114: 10,
+        minorApplied114: 7,
         minorApproved114: 7,
       },
     ],
@@ -211,11 +245,10 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "全台語種最齊全的外語殿堂！每天爬上季陶樓背單字、申請海外交換，氣質與精神狀態起點較高，但早八爬坡超耗體力。",
     initialBonus: { san: 10, gpa: 0.1, social: 6, liver: -4 },
-    // 114 學年度（7 系合計）：雙主修 65/137 = 47.4%，輔系 428/647 = 66.2%（日文輔系 282/292）
     doubleMajorMinGpa: 3.4,
     doubleMajorChance: 65 / 137,
     doubleMajorStats114: { applied: 137, approved: 65 },
-    doubleMajorNote: "114 雙主修 47.4%，輔系高達 66.2%（日文輔系最佛心！）",
+    doubleMajorNote: "114 雙主修 47.4%，輔系高達 66.2%（日文輔系 282/292 最佛心！）",
     minorMinGpa: 2.9,
     minorChance: 428 / 647,
     minorStats114: { applied: 647, approved: 428 },
@@ -228,37 +261,49 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "地政學系",
         enrollment: 515,
+        doubleMajorApplied114: 23,
         doubleMajorApproved114: 20,
+        minorApplied114: 37,
         minorApproved114: 29,
       },
       {
         name: "經濟學系",
         enrollment: 385,
+        doubleMajorApplied114: 159,
         doubleMajorApproved114: 70,
+        minorApplied114: 179,
         minorApproved114: 105,
       },
       {
         name: "財政學系",
         enrollment: 380,
+        doubleMajorApplied114: 85,
         doubleMajorApproved114: 53,
+        minorApplied114: 85,
         minorApproved114: 41,
       },
       {
         name: "政治學系",
         enrollment: 240,
+        doubleMajorApplied114: 31,
         doubleMajorApproved114: 12,
+        minorApplied114: 50,
         minorApproved114: 30,
       },
       {
         name: "社會學系",
         enrollment: 185,
+        doubleMajorApplied114: 14,
         doubleMajorApproved114: 14,
+        minorApplied114: 42,
         minorApproved114: 31,
       },
       {
         name: "公共行政學系",
         enrollment: 180,
+        doubleMajorApplied114: 9,
         doubleMajorApproved114: 5,
+        minorApplied114: 56,
         minorApproved114: 54,
       },
     ],
@@ -267,7 +312,6 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "政大傳統王牌學院，地政、經濟、財政皆為大型名系。擅長思辨、寫萬字期末報告與剖析時事，人脈與視野兼具。",
     initialBonus: { gpa: 0.12, social: 8, san: 5, liver: -2 },
-    // 114 學年度（6 系合計）：雙主修 174/321 = 54.2%，輔系 290/449 = 64.6%
     doubleMajorMinGpa: 3.5,
     doubleMajorChance: 174 / 321,
     doubleMajorStats114: { applied: 321, approved: 174 },
@@ -284,25 +328,33 @@ export const NCCU_COLLEGES: College[] = [
       {
         name: "傳播學院大一大二不分系",
         enrollment: 380,
-        doubleMajorApproved114: 0, // 雙輔僅分發至新聞、廣告、廣電三系
+        doubleMajorApplied114: 0,
+        doubleMajorApproved114: 0,
+        minorApplied114: 0,
         minorApproved114: 0,
       },
       {
         name: "廣告學系",
         enrollment: 220,
+        doubleMajorApplied114: 30,
         doubleMajorApproved114: 14,
+        minorApplied114: 54,
         minorApproved114: 5,
       },
       {
         name: "廣播電視學系",
         enrollment: 220,
+        doubleMajorApplied114: 21,
         doubleMajorApproved114: 15,
+        minorApplied114: 48,
         minorApproved114: 15,
       },
       {
         name: "新聞學系",
         enrollment: 98,
+        doubleMajorApplied114: 22,
         doubleMajorApproved114: 14,
+        minorApplied114: 50,
         minorApproved114: 15,
       },
     ],
@@ -311,7 +363,6 @@ export const NCCU_COLLEGES: College[] = [
     description:
       "常駐大勇樓與傳院劇場，新聞系精緻小班、廣告與廣電創意爆棚！拍片剪片與電視台跑線是日常，社交點滿但肝指數永遠在懸崖邊緣。",
     initialBonus: { liver: -8, social: 14, san: 4, money: -500 },
-    // 114 學年度（新聞+廣告+廣電合計）：雙主修 43/73 = 58.9%，輔系 35/152 = 23.0%（廣告輔系僅 9.3%！）
     doubleMajorMinGpa: 3.7,
     doubleMajorChance: 43 / 73,
     doubleMajorStats114: { applied: 73, approved: 43 },
@@ -364,35 +415,54 @@ export function drawWeightedCollegeAndDepartment(): {
 }
 
 /**
- * 雙主修／輔系錄取後，依該學院 114 學年度各系真實核准人數加權抽出分發科系
- * （會自動排除本系與不收雙輔的「大一大二不分系」）
+ * 100% 依照 114 學年度政大雙輔申請原表進行兩段式精確抽籤：
+ * 1) 依該學院各系 114 學年度實際「申請人數」加權抽出審查目標科系（排除本系與不分系）
+ * 2) 再以該科系在 114 學年度原表的精確「核准人數 ÷ 申請人數」作為最終錄取機率！
+ * （數學上與全院總通過率完全一致，同時讓每個單一科系的真實錄取率如實呈現！）
  */
-export function drawDepartmentForSecondaryDegree(
+export function drawSecondaryDepartmentAndPassRate(
   college: College,
   mode: "double_major" | "minor",
   excludeDepartmentName?: string
-): DepartmentInfo {
-  const getWeight = (d: DepartmentInfo) =>
+): {
+  department: DepartmentInfo;
+  applied: number;
+  approved: number;
+  passRate: number;
+} {
+  const getApplied = (d: DepartmentInfo) =>
     mode === "double_major"
-      ? (d.doubleMajorApproved114 ?? d.enrollment)
-      : (d.minorApproved114 ?? d.enrollment);
+      ? (d.doubleMajorApplied114 ?? 0)
+      : (d.minorApplied114 ?? 0);
+  const getApproved = (d: DepartmentInfo) =>
+    mode === "double_major"
+      ? (d.doubleMajorApproved114 ?? 0)
+      : (d.minorApproved114 ?? 0);
 
   const eligible = college.departments.filter(
-    (d) => d.name !== excludeDepartmentName && getWeight(d) > 0
+    (d) => d.name !== excludeDepartmentName && getApplied(d) > 0
   );
-  const pool =
-    eligible.length > 0
-      ? eligible
-      : college.departments.filter((d) => d.name !== excludeDepartmentName);
-  const safePool = pool.length > 0 ? pool : college.departments;
+  const pool = eligible.length > 0 ? eligible : college.departments;
 
-  const totalWeight = safePool.reduce((sum, d) => sum + Math.max(1, getWeight(d)), 0);
-  let roll = Math.random() * totalWeight;
-  for (const dept of safePool) {
-    roll -= Math.max(1, getWeight(dept));
-    if (roll <= 0) return dept;
+  const totalApplied = pool.reduce((sum, d) => sum + Math.max(1, getApplied(d)), 0);
+  let roll = Math.random() * totalApplied;
+  let picked = pool[0];
+  for (const dept of pool) {
+    roll -= Math.max(1, getApplied(dept));
+    if (roll <= 0) {
+      picked = dept;
+      break;
+    }
   }
-  return safePool[0];
+
+  const applied = Math.max(1, getApplied(picked));
+  const approved = Math.min(applied, getApproved(picked));
+  return {
+    department: picked,
+    applied,
+    approved,
+    passRate: approved / applied,
+  };
 }
 
 /** 依照 114 學年度真實通過率由低到高（最難到最容易）排序學院 */

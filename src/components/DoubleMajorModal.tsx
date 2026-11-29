@@ -246,6 +246,56 @@ export function DoubleMajorModal({
                 </div>
               </div>
 
+              {/* 已選學院的 114 學年度各系真實通過率原表明細 */}
+              <div className="mt-4 rounded-2xl border border-nccu-navy/15 bg-white/85 p-3.5">
+                <div className="mb-2 flex items-center justify-between text-xs font-bold text-nccu-navy">
+                  <span>
+                    📊 {selectedCollege.name}・114 學年度各系實際{mode === "double_major" ? "雙主修" : "輔系"}通過率原表
+                  </span>
+                  <span className="text-[10px] font-normal text-nccu-ink-muted">
+                    依各系申請人數抽籤並套用該系真實通過率
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedCollege.departments
+                    .filter((d) =>
+                      mode === "double_major"
+                        ? (d.doubleMajorApplied114 ?? 0) > 0
+                        : (d.minorApplied114 ?? 0) > 0
+                    )
+                    .map((d) => {
+                      const app =
+                        mode === "double_major"
+                          ? (d.doubleMajorApplied114 ?? 0)
+                          : (d.minorApplied114 ?? 0);
+                      const appr =
+                        mode === "double_major"
+                          ? (d.doubleMajorApproved114 ?? 0)
+                          : (d.minorApproved114 ?? 0);
+                      const pct = app > 0 ? ((appr / app) * 100).toFixed(1) : "0.0";
+                      const isSelf = d.name === profile.department;
+                      return (
+                        <span
+                          key={d.name}
+                          className={`rounded-lg border px-2 py-1 text-[11px] ${
+                            isSelf
+                              ? "border-nccu-navy/10 bg-nccu-paper/60 text-nccu-ink-muted line-through"
+                              : "border-nccu-gold/50 bg-nccu-paper-card text-nccu-navy"
+                          }`}
+                        >
+                          <strong className="font-bold">{d.name}</strong>{" "}
+                          <span className="font-mono text-nccu-burgundy">
+                            {pct}%
+                          </span>{" "}
+                          <span className="font-mono text-[10px] text-nccu-ink-muted">
+                            ({appr}/{app})
+                          </span>
+                        </span>
+                      );
+                    })}
+                </div>
+              </div>
+
               {mode === "double_major" && (
                 <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />

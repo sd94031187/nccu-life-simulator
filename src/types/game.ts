@@ -30,11 +30,13 @@ export type CollegeId =
 
 export interface DepartmentInfo {
   name: string;
-  /** 依據教育部／政大教務處統計的大學部在學人數（作為真實抽籤權重） */
+  /** 依據教育部／政大教務處統計的大學部在學人數（作為開局真實抽籤權重） */
   enrollment: number;
-  /** 114 學年度雙主修核准人數（用於雙主修錄取後的科系抽籤權重） */
+  /** 114 學年度雙主修申請／核准人數（精確照表計算各系通過率） */
+  doubleMajorApplied114?: number;
   doubleMajorApproved114?: number;
-  /** 114 學年度輔系核准人數（用於輔系錄取後的科系抽籤權重） */
+  /** 114 學年度輔系申請／核准人數（精確照表計算各系通過率） */
+  minorApplied114?: number;
   minorApproved114?: number;
 }
 

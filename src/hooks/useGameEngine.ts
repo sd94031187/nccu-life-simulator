@@ -5,7 +5,7 @@ import { NCCU_ACHIEVEMENTS } from "@/data/nccuAchievements";
 import { getActionsForProfile } from "@/data/nccuActions";
 import {
   DEFAULT_BASE_STATS,
-  drawDepartmentForSecondaryDegree,
+  drawSecondaryDepartmentAndPassRate,
 } from "@/data/nccuColleges";
 import {
   evaluateCustomAction,
@@ -336,32 +336,35 @@ export function useGameEngine() {
         mode === "double_major"
           ? targetCollege.doubleMajorMinGpa
           : targetCollege.minorMinGpa;
-      const chance =
+      const collegeChance =
         mode === "double_major"
           ? targetCollege.doubleMajorChance
           : targetCollege.minorChance;
-      const probabilityPercent = Number((chance * 100).toFixed(1));
 
       if (stats.gpa < minGpa) {
         return {
           success: false,
           mode,
           collegeName: targetCollege.name,
-          probabilityPercent,
+          probabilityPercent: Number((collegeChance * 100).toFixed(1)),
           message: `目前學業 GPA（${stats.gpa.toFixed(2)}）尚未達到${targetCollege.name}${mode === "double_major" ? "雙主修" : "輔系"}門檻 ${minGpa.toFixed(2)}，請先認真唸書衝高成績再來挑戰！`,
           causedDelay: false,
         };
       }
 
       setAppliedSecondarySemester(semesterIndex);
-      const passed = Math.random() < chance;
+
+      // 100% 依 114 學年度原表先依申請人數加權抽出審查科系，再用該系實際「核准÷申請」通過率放榜！
+      const drawResult = drawSecondaryDepartmentAndPassRate(
+        targetCollege,
+        mode,
+        profile.department
+      );
+      const drawnDept = drawResult.department;
+      const probabilityPercent = Number((drawResult.passRate * 100).toFixed(1));
+      const passed = Math.random() < drawResult.passRate;
 
       if (passed) {
-        const drawnDept = drawDepartmentForSecondaryDegree(
-          targetCollege,
-          mode,
-          profile.department
-        );
         const degreeObj: SecondaryDegree = {
           type: mode,
           collegeId: targetCollege.id,
@@ -406,8 +409,8 @@ export function useGameEngine() {
 
         const msg =
           mode === "double_major"
-            ? `恭喜錄取 ${targetCollege.name} 雙主修！抽籤分發至【${drawnDept.name}】！雙主修學分龐大，系統已自動延長修業年限 +2 學期（勢必延畢至大五／大六）！`
-            : `恭喜錄取 ${targetCollege.name} 輔系！抽籤分發至【${drawnDept.name}】！不強制延畢，為你的政大履歷大大加分！`;
+            ? `恭喜錄取 ${targetCollege.name} 雙主修！抽籤審查系所為【${drawnDept.name}】（114 學年原表通過率 ${probabilityPercent}%，${drawResult.approved}/${drawResult.applied} 人）！雙主修勢必延畢，系統已延長修業年限 +2 學期！`
+            : `恭喜錄取 ${targetCollege.name} 輔系！抽籤審查系所為【${drawnDept.name}】（114 學年原表通過率 ${probabilityPercent}%，${drawResult.approved}/${drawResult.applied} 人）！不強制延畢，為履歷大大加分！`;
 
         setStoryLog((prev) => [
           {
@@ -438,7 +441,7 @@ export function useGameEngine() {
         setStats(nextStats);
         triggerFloatingDeltas(failDelta);
 
-        const msg = `遺憾落榜……${targetCollege.name}${mode === "double_major" ? "雙主修" : "輔系"}競爭太激烈（錄取率 ${probabilityPercent}%），今年差了一點點運氣！別氣餒，明年下學期可以再捲土重來！`;
+        const msg = `遺憾落榜……本次於${targetCollege.name}抽籤審查系所為【${drawnDept.name}】（114 學年原表通過率 ${probabilityPercent}%，核准 ${drawResult.approved} / 申請 ${drawResult.applied} 人），差了一點點運氣！明年下學期可以再捲土重來！`;
 
         setStoryLog((prev) => [
           {
@@ -446,7 +449,7 @@ export function useGameEngine() {
             semesterIndex,
             semesterLabel,
             phaseLabel: mode === "double_major" ? "雙主修放榜" : "輔系放榜",
-            title: `申請 ${targetCollege.name} ${mode === "double_major" ? "雙主修" : "輔系"} 未錄取`,
+            title: `申請 ${drawnDept.name} ${mode === "double_major" ? "雙主修" : "輔系"} 未錄取`,
             summary: msg,
             delta: failDelta,
             kind: "system",
@@ -458,6 +461,7 @@ export function useGameEngine() {
           success: false,
           mode,
           collegeName: targetCollege.name,
+          drawnDepartment: drawnDept.name,
           probabilityPercent,
           message: msg,
           causedDelay: false,
