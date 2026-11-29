@@ -23,7 +23,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "立刻舉起手機假裝接電話：「對不起教授我馬上到！」極速脫身",
         sublabel: "政大人大一上必學的究極閃避術",
         tag: "光速閃避",
-        delta: { san: 6, liver: -2 },
+        delta: { san: 6 },
         outcomeText:
           "你演得比傳院大戲還逼真，三秒內絲滑繞過包圍圈直奔政大二街！順利保住了寶貴的午休時間與精神狀態。",
       },
@@ -32,16 +32,16 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "一時心軟停下來聊了半小時，還順便練習英文口說",
         sublabel: "免費練外語順便聽聽不同觀點好像也不虧？",
         tag: "佛系交流",
-        delta: { social: 10, gpa: 0.06, liver: -8, san: -5 },
+        delta: { social: 10, gpa: 0.06, san: -10 },
         outcomeText:
-          "你意外跟對方從聖經聊到木柵為什麼天天都在下雨，英文口說流暢度小幅上升，代價是下午第一堂課差點遲到！",
+          "你意外跟對方從聖經聊到木柵為什麼天天都在下雨，英文口說流暢度小幅上升，代價是下午第一堂課差點遲到、心累了一陣！",
       },
       {
         id: "miss-counter",
         label: "深吸一口氣反客為主，跟他大聊你這學期最硬的必修跟期中焦慮",
         sublabel: "既然要聊心靈，那換我來倒苦水！",
         tag: "反向輸出",
-        delta: { san: 14, social: 6, liver: -4 },
+        delta: { san: 14, social: 6 },
         outcomeText:
           "聽完你滔滔不絕抱怨早八爬坡、水岸電梯與雷隊友後，對方露出了同情的眼神拍拍你的肩：「同學你辛苦了，祝你期末歐趴！」你的壓力莫名全釋放了！",
       },
@@ -75,9 +75,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "不等了！立刻轉頭衝上好漢坡，靠雙腳掌握自己的命運",
         sublabel: "求人不如求己，順便練出政大限定鋼鐵小腿",
         tag: "自力爬山",
-        delta: { liver: -14, gpa: 0.12, san: 4 },
+        delta: { san: -10, gpa: 0.12 },
         outcomeText:
-          "你氣喘如牛衝上山上校區，剛剛好看到輝哥的校車從你身旁呼嘯而過！雖然滿身大汗，但成功壓線進教室點到名。",
+          "你氣喘如牛衝上山上校區，剛剛好看到輝哥的校車從你身旁呼嘯而過！雖然滿身大汗心超累，但成功壓線進教室點到名。",
         unlockAchievementId: "ach-hui-bus-survivor",
       },
       {
@@ -119,7 +119,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "立刻拍照標記座標，在政大交流版發布《行政大樓噴水磁磚避雷指南》",
         sublabel: "我淋過的泥水，不能讓學弟妹再踩一次！",
         tag: "造福全校",
-        delta: { social: 16, san: 10, liver: -4 },
+        delta: { social: 16, san: 10 },
         outcomeText:
           "你的避雷貼文半小時湧入上千個讚與留言，同學尊稱你為「文山區排雷英雄」，連心情都被滿滿的感謝留言療癒了！",
       },
@@ -152,9 +152,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "書明天再說！立刻加入吃瓜戰線，把三方截圖跟時間軸追到凌晨兩點",
         sublabel: "期中考每學期都有，但這種等級的八卦四年難得一見！",
         tag: "頂級吃瓜",
-        delta: { social: 18, san: 15, gpa: -0.18, liver: -12 },
+        delta: { social: 18, san: 15, gpa: -0.18, liver: -10 },
         outcomeText:
-          "你精準掌握了所有第一手內幕，隔天考完試全班都圍過來求你講解懶人包！雖然考卷有兩題寫得有點心虛，但精神愉悅度直接突破天際！",
+          "你精準掌握了所有第一手內幕，隔天考完試全班都圍過來求你講解懶人包！雖然熬夜追瓜有點傷肝、考卷也寫得有點心虛，但精神愉悅度直接突破天際！",
         unlockAchievementId: "ach-gossip-king",
       },
       {
@@ -162,7 +162,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "展現鋼鐵意志！開啟飛航模式鎖進書包，考完試再一次補完大結局",
         sublabel: "瓜不會跑，但 GPA 掉下去可是會影響雙主修的！",
         tag: "鋼鐵自律",
-        delta: { gpa: 0.24, san: -4, liver: -6 },
+        delta: { gpa: 0.24, san: -6 },
         outcomeText:
           "當別人頂著黑眼圈進考場腦中全是八卦截圖時，你神清氣爽把考卷寫到全滿！考完走出教室再打開手機一次追完精選懶人包，根本雙贏！",
       },
@@ -171,7 +171,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "跟隔壁吃瓜同學達成協議：他幫你整理八卦懶人包，你分享重點考古題",
         sublabel: "政大人的分工合作，連吃瓜都講究效率！",
         tag: "雙贏交換",
-        delta: { gpa: 0.14, social: 14, san: 10, liver: -5 },
+        delta: { gpa: 0.14, social: 14, san: 10, liver: -2 },
         outcomeText:
           "短短十五分鐘內你既看完了神級精華懶人包、大笑一場舒緩考前壓力，又順利複習完所有必考題型，堪稱時間管理大師！",
         unlockAchievementId: "ach-gossip-king",
@@ -196,7 +196,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "找到教室後順便在法律系館全新閱覽室讀完一下午的書",
         sublabel: "新館的冷氣、燈光與木頭香氣根本是讀書聖地",
         tag: "新館加持",
-        delta: { gpa: 0.2, san: 10, liver: -4 },
+        delta: { gpa: 0.2, san: 8 },
         outcomeText:
           "坐在全新法律系館的寬敞書桌前，連平常最催眠的原文教材都變得親切起來，讀書效率直線狂飆！",
       },
@@ -238,7 +238,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "不等了！直接一口氣從一樓狂奔九樓樓梯！",
         sublabel: "只要心肺夠強，就沒有等不到的電梯",
         tag: "極限有氧",
-        delta: { liver: -10, gpa: 0.1, san: -2 },
+        delta: { san: -10, gpa: 0.1 },
         outcomeText:
           "爬到九樓時你覺得靈魂離身體只剩三公分，但你比電梯早了整整兩分鐘坐進教室，成功搶到冷氣口好位！",
       },
@@ -280,7 +280,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "全力投入練唱到最後一刻！在四維堂舞台上唱出最亮眼的青春",
         sublabel: "有些屬於大一大二的集體回憶，錯過就再也沒有了",
         tag: "熱血青春",
-        delta: { social: 18, san: 14, liver: -14, gpa: -0.06 },
+        delta: { social: 18, san: 14, liver: -8, gpa: -0.06 },
         outcomeText:
           "比賽當天你們的和聲響徹整座四維堂，一舉拿下前三名！全系抱在一起歡呼的那一幕成了你大學最閃亮的記憶。",
       },
@@ -289,7 +289,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "練完正式時段就先回宿溫書，用高效率兼顧文化盃與小考",
         sublabel: "團隊要挺，小考也要守住！",
         tag: "精準平衡",
-        delta: { social: 10, gpa: 0.1, liver: -8, san: 4 },
+        delta: { social: 10, gpa: 0.1, liver: -4, san: 4 },
         outcomeText:
           "你既沒缺席任何一次關鍵彩排，隔天小考也穩穩拿高分，同學都佩服你的時間管理功力。",
       },
@@ -340,9 +340,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "撐傘排小 10 接駁公車一路搖下山，把每分錢都省下來",
         sublabel: "省錢魂永不熄滅！",
         tag: "省錢戰士",
-        delta: { money: 200, liver: -8, san: -4 },
+        delta: { money: 200, san: -10 },
         outcomeText:
-          "雖然在山風裡排了四十分鐘才擠上公車，但順利平安下山還沒多花冤枉錢，荷包表示欣慰。",
+          "雖然在山風裡排了四十分鐘才擠上公車累到懷疑人生，但順利平安下山還沒多花冤枉錢，荷包表示欣慰。",
       },
     ],
   },
@@ -364,9 +364,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "燃燒小腿！直接從好漢坡衝上百年樓",
         sublabel: "只要跑得夠快，缺席就追不上我",
         tag: "體力硬扛",
-        delta: { liver: -14, gpa: 0.12, san: -4 },
+        delta: { san: -12, gpa: 0.12 },
         outcomeText:
-          "你頂著毛毛雨一路跨越好漢坡與大勇樓，踏進教室那刻剛剛好喊到你的名字。雖然小腿在發抖，但全勤分數守住了！",
+          "你頂著毛毛雨一路跨越好漢坡與大勇樓，踏進教室那刻剛剛好喊到你的名字。雖然小腿發抖、心態差點崩潰，但全勤分數守住了！",
       },
       {
         id: "bus-wait",
@@ -404,7 +404,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "使出滑步先佔下插座神位，開啟十小時魔鬼讀書模式",
         sublabel: "對不起了同學，這學期 GPA 不能輸",
         tag: "卷王本色",
-        delta: { gpa: 0.25, liver: -15, san: -8 },
+        delta: { gpa: 0.25, liver: -8, san: -10 },
         outcomeText:
           "你成功坐上黃金湖景席！看著窗外滯洪池鴨子悠閒游過，你一口氣寫完三份考古題，成績直線看漲，只是眼圈又黑了一圈。",
       },
@@ -413,7 +413,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "笑著邀請對方一起坐對面共用插座，順便互相監督",
         sublabel: "多一個讀書夥伴，少一份孤單焦慮",
         tag: "雙贏社交",
-        delta: { gpa: 0.15, social: 10, san: 5, liver: -6 },
+        delta: { gpa: 0.15, social: 10, san: 6 },
         outcomeText:
           "對方竟然剛好跟你修同一堂通識！你們不只分享了重點筆記，中午還一起去政大二街吃了頓超爽快的午餐。",
       },
@@ -444,9 +444,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "喝下兩罐能量飲，通宵把整份簡報跟講稿全部重做",
         sublabel: "為了 GPA，我選擇成為無情的單核凱瑞機器",
         tag: "爆肝凱瑞",
-        delta: { gpa: 0.28, liver: -22, san: -15, social: 4 },
+        delta: { gpa: 0.28, liver: -14, san: -12, social: 4 },
         outcomeText:
-          "隔天上台你以完美邏輯撐完全場，教授當場給予最高評價。雖然肝臟在哀嚎，但同組另一位認真隊友感動到請你喝了一週手搖飲。",
+          "隔天上台你以完美邏輯撐完全場，教授當場給予最高評價。雖然熬夜通宵讓肝臟在哀嚎，但同組另一位認真隊友感動到請你喝了一週手搖飲。",
         unlockAchievementId: "ach-teammate-carry",
       },
       {
@@ -454,7 +454,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "冷靜蒐集協作紀錄，寄信給教授申請組內互評切割",
         sublabel: "政大人懂契約精神，不當免費工具人",
         tag: "理性維權",
-        delta: { gpa: 0.14, san: 8, social: -8, liver: -6 },
+        delta: { gpa: 0.14, san: 6, social: -8 },
         outcomeText:
           "教授核對雲端版本紀錄後採納了你的評分建議，你不必幫人白打工，也保住了自己應得的分數與尊嚴。",
       },
@@ -503,7 +503,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "乾脆脫鞋淋雨走回宿舍，演一場青春日劇",
         sublabel: "這就是屬於文山區的潮濕浪漫！",
         tag: "中二熱血",
-        delta: { san: -8, liver: -12, social: 6 },
+        delta: { san: -12, liver: -4, social: 6 },
         outcomeText:
           "你在醉夢溪旁淋雨狂奔的背影被路過同學拍成迷因，雖然在系版小紅一把，但隔天立刻流了兩包衛生紙的鼻水。",
       },
@@ -525,7 +525,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "現場拿出精心準備的三句金句自介＋誠懇眼神攻勢",
         sublabel: "讓教授看見我靈魂裡對知識的渴望",
         tag: "口才魅力",
-        delta: { gpa: 0.22, social: 8, san: 6, liver: -5 },
+        delta: { gpa: 0.22, social: 8, san: 6 },
         outcomeText:
           "你的幽默自介逗得全班鼓掌，教授笑著直接把最後一張加簽授權碼塞進你手裡！這學期有救了！",
       },
@@ -534,7 +534,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "不等了！轉頭加簽隔壁號稱全校最硬的專業必修",
         sublabel: "涼課留給別人，我要用硬實力說話",
         tag: "硬核修行",
-        delta: { gpa: 0.26, liver: -16, san: -10 },
+        delta: { gpa: 0.26, liver: -10, san: -10 },
         outcomeText:
           "教室裡空位超多、保證加簽，代價是每週都有 50 頁英文閱讀與突襲小考。你吞了口口水，正式踏上修羅道。",
       },
@@ -574,7 +574,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "提議別等電梯了，一起散步下山去政大二街探店",
         sublabel: "慢慢走比較有日系輕小說的氣氛",
         tag: "浪漫散步",
-        delta: { social: 14, san: 12, money: -260, liver: -4 },
+        delta: { social: 14, san: 12, money: -260 },
         outcomeText:
           "一路從山上聊到山下，你們分享了彼此對未來的迷惘與夢想，兩人感情迅速升溫，煩惱也跟著煙消雲散。",
       },
@@ -605,7 +605,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "帶頭夜衝千階步道，在山頂對台北盆地大喊願望",
         sublabel: "青春就是要熱血一次，順便祈求這學期歐趴！",
         tag: "熱血青春",
-        delta: { san: 16, social: 12, liver: -10 },
+        delta: { san: 16, social: 12, liver: -5 },
         outcomeText:
           "滿身大汗爬上指南宮平台，整個台北燈海在腳下閃耀！大家拍下超好看的合照，成了你大學最難忘的夜晚之一。",
       },
@@ -645,7 +645,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "在「政大交流版」發一篇幽默懸疑風格尋傘文",
         sublabel: "說不定只是有人拿錯，順便娛樂全校師生",
         tag: "交流版傳奇",
-        delta: { social: 12, san: 10, liver: -2 },
+        delta: { social: 12, san: 10 },
         outcomeText:
           "你的爆笑尋傘文不到兩小時破 500 讚！隔天真的有位懊惱的學弟私訊歸還愛傘，還附贈了一杯珍珠鮮奶茶賠罪！",
       },
@@ -685,7 +685,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "義氣相挺！接下燈控與場控大任，陪大家戰到謝幕",
         sublabel: "燃燒肝臟，換取大學最耀眼的集體回憶",
         tag: "熱血救場",
-        delta: { social: 18, san: 12, liver: -18, gpa: -0.1 },
+        delta: { social: 18, san: 12, liver: -12, gpa: -0.1 },
         outcomeText:
           "演出當晚四維堂座無虛席，最後一盞聚光燈完美落下的瞬間全場尖叫！你在慶功宴上被全系舉杯致敬！",
       },
@@ -694,7 +694,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "提出折衷方案：負責前期的腳本與宣傳海報，不用每天熬夜排練",
         sublabel: "善用專長幫忙，同時守住睡眠與課業底線",
         tag: "聰明分工",
-        delta: { social: 11, gpa: 0.05, liver: -6, san: 6 },
+        delta: { social: 11, gpa: 0.05, liver: -3, san: 6 },
         outcomeText:
           "你設計的輕小說風格主視覺海報貼滿行政大樓布告欄，不只幫上大忙，也讓你在系上名聲大噪！",
       },
@@ -734,7 +734,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "不服輸！找教授請益時段討教，硬拚期末逆轉勝",
         sublabel: "政大人字典裡沒有退縮兩個字！",
         tag: "絕地反攻",
-        delta: { gpa: 0.24, liver: -18, san: -10, social: 5 },
+        delta: { gpa: 0.24, liver: -10, san: -10, social: 5 },
         outcomeText:
           "你每週固定報到助教課與教授辦公室，期末考竟然飆出 91 分全班前三！教授在成績單旁寫下「令人敬佩的進步」。",
       },
@@ -774,7 +774,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "為了省錢決定改搭捷運＋公車通勤，住遠一點的便宜分租",
         sublabel: "荷包優先，通勤時間拿來聽廣播節目剛剛好",
         tag: "極致省錢",
-        delta: { money: 3200, liver: -12, san: -6 },
+        delta: { money: 3200, liver: -4, san: -12 },
         outcomeText:
           "帳戶每個月確實多存了一筆可觀金額，只是每次搭文湖線轉 236 遇上早八塞車，你都懷疑人生。",
       },
@@ -783,7 +783,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "揪三個好麻吉一起在木新路合租溫馨家庭式公寓",
         sublabel: "每天回家都能開伙、打桌遊、互相叫起床",
         tag: "室友物語",
-        delta: { money: -1600, social: 16, san: 12, liver: -4 },
+        delta: { money: -1600, social: 16, san: 12 },
         outcomeText:
           "客廳成了你們的秘密基地！雖然偶爾會為了誰倒垃圾猜拳，但這種熱鬧的合宿日常簡直像在演戀愛喜劇。",
       },
@@ -805,7 +805,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "管他的！鹹酥雞加九層塔＋起司蛋餅＋大冰奶全點！",
         sublabel: "熱量是明天的事，現在的我需要多巴胺",
         tag: "快樂萬歲",
-        delta: { san: 16, liver: -6, money: -260 },
+        delta: { san: 16, liver: -4, money: -260 },
         outcomeText:
           "咬下酥脆雞排的那一刻，一整週的委屈與疲憊瞬間蒸發！你帶著滿足的笑容回到宿舍，倒頭就睡。",
       },
@@ -814,7 +814,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "在系群喊「指南路吃宵夜 +1」，直接揪成一桌深夜談心局",
         sublabel: "一個人吃是孤單，一群人吃是回憶",
         tag: "深夜社交",
-        delta: { social: 14, san: 12, liver: -10, money: -350 },
+        delta: { social: 14, san: 12, liver: -8, money: -350 },
         outcomeText:
           "原本只想隨便吃吃，結果一路聊到凌晨三點！你跟平常不太熟的同學意外發現彼此超合拍。",
       },
@@ -845,7 +845,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "咬牙答應留下來支援！展現政大人的即戰力與責任感",
         sublabel: "這可能是提前拿到轉正錄取的黃金門票",
         tag: "職場拚搏",
-        delta: { money: 3800, social: 14, liver: -18, san: -10, gpa: -0.14 },
+        delta: { money: 3800, social: 14, liver: -12, san: -10, gpa: -0.14 },
         outcomeText:
           "你精準重整了數據與簡報版面，隔天提案大成功！主管不只核發加班獎金，還私下問你畢業後願不願意直接轉正！",
       },
@@ -854,7 +854,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "專業溝通：先完成最核心的圖表，剩下明天早起遠端補齊",
         sublabel: "展現效率與溝通邊界，課業與工作我都要守住",
         tag: "高情商談判",
-        delta: { money: 1900, social: 10, gpa: 0.08, liver: -8, san: 4 },
+        delta: { money: 1900, social: 10, gpa: 0.08, liver: -4, san: 4 },
         outcomeText:
           "主管欣賞你清楚評估時程的成熟態度！你九點前就順利回到木柵，既有績效又沒考爆隔天的必修課。",
       },
@@ -885,7 +885,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "深吸一口氣上台！用流暢肢體語言與架構征服全場",
         sublabel: "氣勢拿出來，文法小錯沒人會在意！",
         tag: "自信光環",
-        delta: { gpa: 0.24, social: 12, san: 6, liver: -6 },
+        delta: { gpa: 0.24, social: 12, san: 6 },
         outcomeText:
           "你的台風穩健到像在國際論壇演講，講完還順手開了個木柵下雨的英文小玩笑，全場掌聲雷動，教授直接加總分 5 分！",
       },
@@ -894,7 +894,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "緊急在平板列出三個關鍵字，照著精簡筆記穩穩講完",
         sublabel: "不求驚豔全場，只求邏輯清楚安全下莊",
         tag: "穩健輸出",
-        delta: { gpa: 0.12, san: -4, liver: -4 },
+        delta: { gpa: 0.12, san: -8 },
         outcomeText:
           "雖然手心微微冒汗，但重點都有講到位，教授點點頭肯定你的分析架構，成功平安下莊！",
       },
@@ -974,7 +974,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "改去總圖預約館藏與電子書，一毛錢都不花",
         sublabel: "學費都繳了，圖書館資源用好用滿",
         tag: "省錢達人",
-        delta: { money: 1500, gpa: 0.1, liver: -4 },
+        delta: { money: 1500, gpa: 0.1, san: -3 },
         outcomeText:
           "成功省下一大筆書錢！雖然每次都要留意續借日期有點麻煩，但看著荷包完好無缺還是很開心。",
       },
@@ -1005,7 +1005,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "跨校去台大修一門傳說級神課，拓展不同校園視野",
         sublabel: "搭 236 進城修課，成本低又超充實",
         tag: "跨校探索",
-        delta: { gpa: 0.2, social: 12, liver: -8, money: -400 },
+        delta: { gpa: 0.2, social: 12, san: -6, money: -400 },
         outcomeText:
           "每週一次的跨校冒險讓你結識了不同領域的強者，不只眼界大開，連期末專題靈感都源源不絕！",
       },
@@ -1014,7 +1014,7 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "留在政大當國際學伴，在校園內練外語交外國朋友",
         sublabel: "不用花大錢也能擁有國際朋友圈！",
         tag: "超高人氣",
-        delta: { social: 16, san: 14, money: 500, liver: -2 },
+        delta: { social: 16, san: 14, money: 500 },
         outcomeText:
           "你帶著日本與德國交換生逛指南路夜市、爬貓空喝茶，外語口說突飛猛進，還收穫了滿滿跨國友誼！",
       },
@@ -1045,9 +1045,9 @@ export const NCCU_EVENTS: GameEvent[] = [
         label: "立刻衝教務處＋瘋狂刷新選課系統，搶下最後一門通識！",
         sublabel: "就算這堂課在山上早八我也要準時報到！",
         tag: "絕命搶救",
-        delta: { gpa: 0.16, liver: -16, san: -10, social: 4 },
+        delta: { gpa: 0.16, liver: -6, san: -12, social: 4 },
         outcomeText:
-          "你在截止前三十分鐘奇蹟搶到最後一個空位！雖然這學期多了早八通識，但『順利畢業』四個字穩穩落袋！",
+          "你在截止前三十分鐘奇蹟搶到最後一個空位！雖然緊張到心跳快破表又多了早八通識，但『順利畢業』四個字穩穩落袋！",
       },
       {
         id: "grad-network",

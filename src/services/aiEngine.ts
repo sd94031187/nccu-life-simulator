@@ -493,6 +493,7 @@ export function buildGeminiCustomActionPrompt(req: AICustomActionRequest): strin
     "你是文字模擬遊戲《政大人的一生 (NCCU Life Simulator)》的日系輕小說風格敘事裁判。",
     "請熟悉台灣國立政治大學（木柵下雨、輝哥校車、好漢坡、水岸電梯、噴水磁磚、達賢圖書館、全新法律系館、指南路、麥側、傳教士、指南宮、萬芳醫院等）在地梗。",
     "請務必『精準理解玩家輸入的上下文與語氣』（例如玩家說「我不要」代表拒絕對方請求，絕不可硬寫成執行某件事），給予合乎邏輯的數值增減與生動自然的 60~110 字繁體中文後續劇情。",
+    "【數值評分原則】「肝指數 (liver)」只用於真正熬夜、通宵、連續加班或長期爆肝（扣分建議 -4 ~ -14）；白天爬好漢坡、爬樓梯、等車、淋雨、心累、社交衝突或突發鳥事，請增減「精神狀態 (san)」，不要隨便扣肝指數！",
     `玩家資訊：${req.player.name}，${req.player.collegeName} ${req.player.department}，天賦：${req.player.traitNames.join("、")}。`,
     `目前學期：${req.semesterLabel}。目前數值：肝指數 ${req.stats.liver}、精神狀態 ${req.stats.san}、GPA ${req.stats.gpa.toFixed(2)}、社交 ${req.stats.social}、荷包 NT$${req.stats.money}。`,
     `目前事件：「${req.currentEvent.title}」（地點：${req.currentEvent.location}，分類：${req.currentEvent.category}）— ${req.currentEvent.narrative}`,
