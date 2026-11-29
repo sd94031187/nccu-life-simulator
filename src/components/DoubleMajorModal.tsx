@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Dices, GraduationCap, X, XCircle } from "lucide-react";
-import { COLLEGES_RANKED_FOR_DOUBLE_MAJOR } from "@/data/nccuColleges";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Dices,
+  GraduationCap,
+  X,
+  XCircle,
+} from "lucide-react";
+import { getCollegesRankedByPassRate } from "@/data/nccuColleges";
 import { SecondaryApplicationResult } from "@/hooks/useGameEngine";
 import { College, PlayerProfile, PlayerStats } from "@/types/game";
 
@@ -31,16 +38,16 @@ export function DoubleMajorModal({
     ? "minor"
     : "double_major";
   const [mode, setMode] = useState<"double_major" | "minor">(defaultMode);
+  const rankedColleges = useMemo(() => getCollegesRankedByPassRate(mode), [mode]);
   const [selectedCollegeId, setSelectedCollegeId] = useState<string>(
-    COLLEGES_RANKED_FOR_DOUBLE_MAJOR[0].id
+    rankedColleges[0].id
   );
   const [result, setResult] = useState<SecondaryApplicationResult | null>(null);
 
   if (!isOpen) return null;
 
   const selectedCollege =
-    COLLEGES_RANKED_FOR_DOUBLE_MAJOR.find((c) => c.id === selectedCollegeId) ??
-    COLLEGES_RANKED_FOR_DOUBLE_MAJOR[0];
+    rankedColleges.find((c) => c.id === selectedCollegeId) ?? rankedColleges[0];
 
   const handleClose = () => {
     setResult(null);
@@ -76,17 +83,17 @@ export function DoubleMajorModal({
           <div className="mb-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-nccu-burgundy/12 px-3 py-1 text-xs font-bold text-nccu-burgundy">
               <GraduationCap className="h-3.5 w-3.5" />
-              {semesterLabel}・教務處雙主修／輔系申請系統
+              {semesterLabel}・依據 114 學年度政大教務處雙輔真實統計
             </span>
             <h2 className="mt-2 font-serif text-2xl font-black text-nccu-navy">
               申請跨院雙主修或輔系
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-nccu-ink-muted">
-              自選想申請的目標學院，系統會依你的目前 GPA（
+              自選目標學院，系統會依你的目前 GPA（
               <strong className="font-mono text-nccu-burgundy">
                 {stats.gpa.toFixed(2)}
               </strong>
-              ）檢核門檻並依各學院錄取機率放榜，錄取後由該學院底下科系抽籤分發！
+              ）檢核門檻，並以<strong>政大 114 學年度實際核准率</strong>放榜，錄取後依各系核准名額抽籤分發！
             </p>
           </div>
 
@@ -114,7 +121,7 @@ export function DoubleMajorModal({
                   </div>
                   <p className="mt-1 text-[11px] text-nccu-ink-muted">
                     {canSelectDouble
-                      ? "門檻高、學分重，錄取勢必延畢大五，但畢業含金量稱霸全校！"
+                      ? "114 學年全校平均通過率 49.2%（法律僅 15.2%！），錄取必延畢但含金量爆表。"
                       : "你已經取得雙主修資格囉！"}
                   </p>
                 </button>
@@ -139,36 +146,45 @@ export function DoubleMajorModal({
                   </div>
                   <p className="mt-1 text-[11px] text-nccu-ink-muted">
                     {canSelectMinor
-                      ? "GPA 門檻較親民、錄取率高，輕鬆多拿一項跨域專長！"
+                      ? "114 學年全校平均 51.2%（外語高達 66.2%，資科僅 9.8%！），不強制延畢。"
                       : "你已經取得輔系資格囉！"}
                   </p>
                 </button>
               </div>
 
-              {/* 學院難度排名與選擇清單 */}
+              {/* 學院難度排名與選擇清單（依 114 學年度真實通過率由低到高） */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-nccu-navy">
-                  <span>選擇目標學院（依難度由高到低排列）</span>
+                  <span>選擇目標學院（依 114 學年實際通過率由難到易排序）</span>
                   <span className="text-[11px] font-normal text-nccu-ink-muted">
-                    錄取後科系將隨機抽籤
+                    錄取後依名額抽科系
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {COLLEGES_RANKED_FOR_DOUBLE_MAJOR.map((college, idx) => {
+                  {rankedColleges.map((college, idx) => {
                     const reqGpa =
                       mode === "double_major"
                         ? college.doubleMajorMinGpa
                         : college.minorMinGpa;
-                    const chancePct = Math.round(
-                      (mode === "double_major"
+                    const chanceVal =
+                      mode === "double_major"
                         ? college.doubleMajorChance
-                        : college.minorChance) * 100
-                    );
+                        : college.minorChance;
+                    const chancePct = (chanceVal * 100).toFixed(1);
+                    const stats114 =
+                      mode === "double_major"
+                        ? college.doubleMajorStats114
+                        : college.minorStats114;
                     const meetsGpa = stats.gpa >= reqGpa;
+                    const eligibleDepts = college.departments.filter((d) =>
+                      mode === "double_major"
+                        ? (d.doubleMajorApproved114 ?? 1) > 0
+                        : (d.minorApproved114 ?? 1) > 0
+                    );
                     const isSameSingleDept =
-                      college.departments.length === 1 &&
-                      college.departments[0].name === profile.department;
+                      eligibleDepts.length === 1 &&
+                      eligibleDepts[0].name === profile.department;
                     const isSelected = selectedCollege.id === college.id;
 
                     return (
@@ -191,7 +207,7 @@ export function DoubleMajorModal({
                             {college.name}
                           </span>
                           <span className="rounded-full bg-nccu-burgundy/12 px-2 py-0.5 font-mono text-[11px] font-bold text-nccu-burgundy">
-                            機率 {chancePct}%
+                            通過率 {chancePct}%
                           </span>
                         </div>
 
@@ -214,8 +230,15 @@ export function DoubleMajorModal({
                           )}
                         </div>
 
-                        <p className="mt-1 truncate text-[10px] text-nccu-ink-muted">
-                          抽籤池：{college.departments.map((d) => d.name).join("、")}
+                        <div className="mt-1 flex items-center justify-between text-[10px] text-nccu-ink-muted">
+                          <span>
+                            114 學年：核准 {stats114.approved} / 申請{" "}
+                            {stats114.applied} 人
+                          </span>
+                        </div>
+
+                        <p className="mt-0.5 truncate text-[10px] text-nccu-ink-muted/85">
+                          分發池：{eligibleDepts.map((d) => d.name).join("、")}
                         </p>
                       </button>
                     );
@@ -227,7 +250,8 @@ export function DoubleMajorModal({
                 <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <span>
-                    提醒：政大雙主修學分吃重，一旦錄取將<strong>必然延畢（修業期程 +2 學期）</strong>！確定要挑戰嗎？
+                    提醒：政大雙主修學分吃重，一旦錄取將
+                    <strong>必然延畢（修業期程 +2 學期）</strong>！確定要挑戰嗎？
                   </span>
                 </div>
               )}

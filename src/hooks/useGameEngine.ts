@@ -5,7 +5,7 @@ import { NCCU_ACHIEVEMENTS } from "@/data/nccuAchievements";
 import { getActionsForProfile } from "@/data/nccuActions";
 import {
   DEFAULT_BASE_STATS,
-  drawDepartmentFromCollege,
+  drawDepartmentForSecondaryDegree,
 } from "@/data/nccuColleges";
 import {
   evaluateCustomAction,
@@ -340,7 +340,7 @@ export function useGameEngine() {
         mode === "double_major"
           ? targetCollege.doubleMajorChance
           : targetCollege.minorChance;
-      const probabilityPercent = Math.round(chance * 100);
+      const probabilityPercent = Number((chance * 100).toFixed(1));
 
       if (stats.gpa < minGpa) {
         return {
@@ -357,8 +357,9 @@ export function useGameEngine() {
       const passed = Math.random() < chance;
 
       if (passed) {
-        const drawnDept = drawDepartmentFromCollege(
+        const drawnDept = drawDepartmentForSecondaryDegree(
           targetCollege,
+          mode,
           profile.department
         );
         const degreeObj: SecondaryDegree = {

@@ -32,6 +32,10 @@ export interface DepartmentInfo {
   name: string;
   /** 依據教育部／政大教務處統計的大學部在學人數（作為真實抽籤權重） */
   enrollment: number;
+  /** 114 學年度雙主修核准人數（用於雙主修錄取後的科系抽籤權重） */
+  doubleMajorApproved114?: number;
+  /** 114 學年度輔系核准人數（用於輔系錄取後的科系抽籤權重） */
+  minorApproved114?: number;
 }
 
 export interface College {
@@ -52,14 +56,18 @@ export interface College {
   initialBonus: StatDelta;
   /** 雙主修最低 GPA 門檻 */
   doubleMajorMinGpa: number;
-  /** 達標後雙主修錄取機率 (0 ~ 1) */
+  /** 114 學年度雙主修實際通過率 (0 ~ 1) */
   doubleMajorChance: number;
+  /** 114 學年度雙主修申請／核准人次 */
+  doubleMajorStats114: { applied: number; approved: number };
   /** 雙主修難度評語 */
   doubleMajorNote: string;
   /** 輔系最低 GPA 門檻 */
   minorMinGpa: number;
-  /** 達標後輔系錄取機率 (0 ~ 1) */
+  /** 114 學年度輔系實際通過率 (0 ~ 1) */
   minorChance: number;
+  /** 114 學年度輔系申請／核准人次 */
+  minorStats114: { applied: number; approved: number };
 }
 
 export interface AlumniAvatar {
