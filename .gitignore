@@ -1,0 +1,17 @@
+# Dependencies & local portable Node runtime
+node_modules/
+.node/
+
+# Next.js build output
+.next/
+out/
+*.tsbuildinfo
+
+# Environment variables (Phase 2 Gemini API Key)
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+*.log
