@@ -84,7 +84,23 @@ export const NCCU_ENDINGS: Record<string, Ending> = {
     accentColor: "#7C1D2E",
   },
 
-  // === 畢業結局 4：木柵浪漫平衡旅人 ===
+  // === 畢業結局 4：醉夢溪畔・神仙眷侶（修滿戀愛學分專屬超甜結局）===
+  grad_campus_sweethearts: {
+    id: "grad_campus_sweethearts",
+    type: "graduation",
+    title: "醉夢溪畔・神仙眷侶",
+    subtitle: "政大戀愛學分滿分畢業・愛情學業雙修贏家",
+    rank: "S",
+    icon: "💕",
+    summary:
+      "別人在文山區只有雨傘與期中考，你卻在政大校碑與達賢湖畔收穫了最真摯動人的校園戀情！你們一起躲過暴雨、熬過期末修羅場，手牽手順利戴上了政大學士帽。",
+    epilogue:
+      "畢業典禮那天，你們特地回到當初相遇的地方拍下學士服合照，還笑著約好以後每年都要回指南路吃那家最愛的宵夜攤。這份滿分的政大戀愛學分，將成為你們人生最甜的起點。",
+    nccuQuote: "「木柵一年下兩百天雨，幸好每一場雨裡，傘下都有你。」",
+    accentColor: "#BE185D",
+  },
+
+  // === 畢業結局 5：木柵浪漫平衡旅人 ===
   grad_balanced_wanderer: {
     id: "grad_balanced_wanderer",
     type: "graduation",

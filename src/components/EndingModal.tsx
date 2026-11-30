@@ -135,6 +135,11 @@ export function EndingModal({
                       ✈️ 海外交換生
                     </span>
                   )}
+                  {profile.love?.creditsEarned && profile.love.partner && (
+                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">
+                      💕 戀愛學分修滿（{profile.love.partner.name}）
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

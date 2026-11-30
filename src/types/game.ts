@@ -1,5 +1,5 @@
 // ============================================================================
-// 《政大人的一生 (NCCU Life Simulator)》核心資料型別定義 (v2.0 政大深度版)
+// 《政大人的一生 (NCCU Life Simulator)》核心資料型別定義 (v3.0 校碑＆戀愛學分版)
 // ============================================================================
 
 export type StatKey = "liver" | "san" | "gpa" | "social" | "money";
@@ -42,33 +42,19 @@ export interface DepartmentInfo {
 
 export interface College {
   id: CollegeId;
-  /** 學院名稱，例如：傳播學院 */
   name: string;
-  /** 簡稱，例如：傳院 */
   shortName: string;
-  /** 各科系與在學人數權重 */
   departments: DepartmentInfo[];
-  /** 學院代表色 */
   themeColor: string;
-  /** 學院口號 */
   tagline: string;
-  /** 學院特色介紹 */
   description: string;
-  /** 初始五大數值加成 */
   initialBonus: StatDelta;
-  /** 雙主修最低 GPA 門檻 */
   doubleMajorMinGpa: number;
-  /** 114 學年度雙主修實際通過率 (0 ~ 1) */
   doubleMajorChance: number;
-  /** 114 學年度雙主修申請／核准人次 */
   doubleMajorStats114: { applied: number; approved: number };
-  /** 雙主修難度評語 */
   doubleMajorNote: string;
-  /** 輔系最低 GPA 門檻 */
   minorMinGpa: number;
-  /** 114 學年度輔系實際通過率 (0 ~ 1) */
   minorChance: number;
-  /** 114 學年度輔系申請／核准人次 */
   minorStats114: { applied: number; approved: number };
 }
 
@@ -89,6 +75,29 @@ export interface SecondaryDegree {
   acquiredSemester: number;
 }
 
+export type LoveStatus = "single" | "crush" | "dating" | "broken";
+
+export interface LovePartner {
+  id: string;
+  name: string;
+  collegeName: string;
+  department: string;
+  traitTag: string;
+  metLocation: string;
+  emoji: string;
+}
+
+export interface LoveProfile {
+  status: LoveStatus;
+  partner?: LovePartner;
+  /** 戀愛親密度 (0 - 100)，穩定交往且達 70 以上即正式「修滿政大戀愛學分」 */
+  affection: number;
+  /** 是否已修滿政大戀愛學分 */
+  creditsEarned: boolean;
+  /** 是否曾與另一半攜手打破指南宮分手魔咒 */
+  brokeZhinanCurse?: boolean;
+}
+
 export type Rarity = "SSR" | "SR" | "R";
 
 export interface Trait {
@@ -107,9 +116,16 @@ export type EventCategory =
   | "課業地獄"
   | "社團人際"
   | "木柵奇譚"
-  | "職涯抉擇";
+  | "職涯抉擇"
+  | "戀愛學分";
 
 export type EventMood = "rain" | "panic" | "chaos" | "warm" | "night";
+
+export type LoveEventEffect =
+  | "spark"
+  | "boost"
+  | "zhinan_test"
+  | "distance_test";
 
 export interface GameEventChoice {
   id: string;
@@ -119,6 +135,8 @@ export interface GameEventChoice {
   delta: StatDelta;
   outcomeText: string;
   unlockAchievementId?: string;
+  /** 戀愛學分特殊連動效果 */
+  loveEffect?: LoveEventEffect;
 }
 
 export interface GameEvent {
@@ -127,7 +145,6 @@ export interface GameEvent {
   location: string;
   category: EventCategory;
   mood: EventMood;
-  /** 適合出現的學期範圍 [1, 12] */
   semesterRange: [number, number];
   narrative: string;
   choices: GameEventChoice[];
@@ -137,6 +154,7 @@ export interface GameEvent {
 export type ActionTypeId =
   | "course-grind"
   | "club-life"
+  | "love-credit"
   | "part-time-job"
   | "heal-and-chill"
   | "study-exchange"
@@ -152,17 +170,12 @@ export interface SemesterAction {
   description: string;
   delta: StatDelta;
   flavorTexts: string[];
-  /** 解鎖最低學期（1=大一上, 3=大二上, 5=大三上） */
   minSemester: number;
-  /** 尚未開放時的提示標籤，例如：大二上開放、大三上開放 */
   unlockLabel?: string;
-  /** 執行後是否觸發延畢（例如海外交換必延畢） */
   causesDelaySemesters?: number;
-  /** 是否只能成功執行一次（例如交換一次） */
   oncePerLife?: boolean;
-  /** 是否為科系專屬客製化行動 */
   isDepartmentSpecial?: boolean;
-  accent: "navy" | "burgundy" | "gold" | "emerald" | "slate" | "purple";
+  accent: "navy" | "burgundy" | "gold" | "emerald" | "slate" | "purple" | "rose";
 }
 
 export interface Achievement {
@@ -193,15 +206,14 @@ export interface PlayerProfile {
   name: string;
   college: College;
   department: string;
-  /** 該科系的在學人數參考 */
   departmentEnrollment: number;
-  /** 該科系在全校抽籤中的機率百分比 */
   drawProbabilityPercent: number;
   traits: Trait[];
   avatar: AlumniAvatar;
   doubleMajor?: SecondaryDegree;
   minor?: SecondaryDegree;
   hasExchanged?: boolean;
+  love: LoveProfile;
 }
 
 export type GamePhase = "intro" | "playing" | "ending";
@@ -228,6 +240,7 @@ export interface StoryLogEntry {
 export interface ActionCounters {
   courseCount: number;
   clubCount: number;
+  loveCount: number;
   internCount: number;
   partTimeCount: number;
   gradPrepCount: number;

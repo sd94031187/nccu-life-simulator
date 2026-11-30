@@ -6,6 +6,184 @@ import { GameEvent } from "@/types/game";
  * 全新法律系館朝聖、山上公車、達賢搶位、雷隊友等政大人必經歷練！
  */
 export const NCCU_EVENTS: GameEvent[] = [
+  // === 戀愛學分專屬事件 1：達賢借充電線心動邂逅 ===
+  {
+    id: "evt-daxian-charger-romance",
+    title: "達賢湖畔的借充電線心動瞬間",
+    location: "達賢圖書館・四樓落地窗自習區",
+    category: "戀愛學分",
+    mood: "warm",
+    semesterRange: [1, 12],
+    narrative:
+      "期中前夕你在達賢圖書館趕報告，筆電電量卻突然掉到只剩 4%，偏偏今天忘記帶充電器！正當你焦急翻書包時，隔壁座位那位氣質出眾的政大同學輕聲笑著遞過一條 Type-C 充電線：「我剛好充飽了，先借你用吧！」",
+    customPlaceholder: "例如：還線時主動約對方去指南路喝杯手搖飲感謝…",
+    choices: [
+      {
+        id: "daxian-love-spark",
+        label: "道謝並約好閉館後請對方喝指南路珍奶，順勢交換聯絡方式！",
+        sublabel: "這就是日系輕小說開頭的心動劇本！",
+        tag: "戀愛學分衝刺",
+        delta: { san: 14, social: 12, money: -130 },
+        outcomeText:
+          "你們從各自修的大刀教授聊到木柵發霉的衣櫃，一路聊得欲罷不能！彼此交換聯絡方式時，你的心跳比趕早八跑上好漢坡還快！",
+        loveEffect: "spark",
+      },
+      {
+        id: "daxian-love-study",
+        label: "大方分享自己的重點筆記作為回禮，約好這週一起在達賢並肩讀書",
+        sublabel: "學業與戀愛學分我全都要修滿！",
+        tag: "學霸浪漫",
+        delta: { gpa: 0.16, san: 10, social: 10 },
+        outcomeText:
+          "一起在達賢落地窗前埋頭讀書的氛圍超有安全感！對方還誇你的筆記寫得比教科書清楚，兩人的距離悄悄拉近一大步。",
+        loveEffect: "boost",
+      },
+      {
+        id: "daxian-love-shy",
+        label: "害羞小聲說聲謝謝就低頭狂趕報告，錯過進一步搭話的機會",
+        sublabel: "報告死線在前，兒女私情先放旁邊……",
+        tag: "專心課業",
+        delta: { gpa: 0.18, san: 4 },
+        outcomeText:
+          "雖然平安在死線前交出報告，但閉館走出達賢時，你忍不住回頭望了一眼那個空座位，心裡湧上一股淡淡的青春遺憾。",
+      },
+    ],
+  },
+
+  // === 戀愛學分專屬事件 2：大雨羅馬廣場共撐一把傘 ===
+  {
+    id: "evt-rainy-umbrella-romance",
+    title: "文山暴雨・羅馬廣場的共傘邀請",
+    location: "羅馬廣場・風雨走廊盡頭",
+    category: "戀愛學分",
+    mood: "rain",
+    semesterRange: [1, 12],
+    narrative:
+      "下午五點下課鐘響，木柵天空瞬間降下傾盆大雨。你站在羅馬廣場屋簷下發愁，身旁那位眼熟的同學看著手裡的大雨傘微微臉紅，輕輕轉過頭問你：「你也要往校門口或政大二街走嗎？要不要一起撐？」",
+    customPlaceholder: "例如：主動接過傘柄並順路約去吃一碗熱呼呼的拉麵…",
+    choices: [
+      {
+        id: "umb-love-walk",
+        label: "微笑點頭答應！並肩走過醉夢溪畔順便一起吃頓熱騰騰晚餐",
+        sublabel: "木柵一年下兩百天雨，原來都是為了此刻！",
+        tag: "雨天心動",
+        delta: { san: 16, social: 12, money: -260 },
+        outcomeText:
+          "雨聲隔絕了整座校園的喧囂，傘下的距離近到能聽見彼此笑聲。這場大雨成了你們關係急速升溫的浪漫起點！",
+        loveEffect: "spark",
+      },
+      {
+        id: "umb-love-gentleman",
+        label: "貼心把傘偏向對方那一側，送對方平安走到公車站再回宿",
+        sublabel: "肩膀淋濕一半沒關係，溫柔滿分最重要！",
+        tag: "溫柔體貼",
+        delta: { san: 14, social: 10 },
+        outcomeText:
+          "對方發現你半邊肩膀都濕了，感動得連忙遞上衛生紙，還約好改天一定換他請你喝熱可可！親密度瞬間暴漲！",
+        loveEffect: "boost",
+      },
+      {
+        id: "umb-love-wait",
+        label: "笑說不想麻煩對方，決定自己留在廣場等雨勢轉小",
+        sublabel: "獨立自主的木柵孤狼！",
+        tag: "淡定婉拒",
+        delta: { san: 4, liver: 2 },
+        outcomeText:
+          "你在屋簷下聽著雨聲放空了二十分鐘，心情平靜得像在拍文藝片，只是好像不小心把戀愛學分退選了。",
+      },
+    ],
+  },
+
+  // === 戀愛學分專屬事件 3：景美溪河堤夏夜散步 ===
+  {
+    id: "evt-riverside-confession",
+    title: "景美溪河堤的夏夜微風與心動",
+    location: "道南橋下・景美溪河堤步道",
+    category: "戀愛學分",
+    mood: "night",
+    semesterRange: [2, 12],
+    narrative:
+      "考完一場大考的夏夜，河堤吹來難得涼爽的晚風，道南橋的燈光倒映在景美溪水面上閃閃發光。身旁的他／她遞來一罐超商冰飲，輕聲問你：「欸，如果大學四年只能留住一個回憶，你最想記住什麼？」",
+    customPlaceholder: "例如：直球回答「想記住現在跟你一起吹風的這刻」…",
+    choices: [
+      {
+        id: "river-love-straight",
+        label: "直球對決！「最想記住的，就是現在跟你一起在河堤吹風的這刻。」",
+        sublabel: "政大人修戀愛學分，從不拐彎抹角！",
+        tag: "直球告白",
+        delta: { san: 18, social: 14 },
+        outcomeText:
+          "對方瞬間紅透耳根、愣了兩秒後露出超燦爛的笑容！微風、河水與心跳聲交織成政大最美的一頁輕小說！",
+        loveEffect: "boost",
+      },
+      {
+        id: "river-love-music",
+        label: "分對方一邊耳機，靜靜聽著張雨生與蘇打綠的歌看夜空",
+        sublabel: "不說破的溫柔默契，比千言萬語更動人",
+        tag: "文青浪漫",
+        delta: { san: 16, social: 10 },
+        outcomeText:
+          "兩人肩並肩坐在河堤草坡上聽完整張專輯，彼此的心靠得無比貼近，彷彿所有課業與未來焦慮都暫時消失了。",
+        loveEffect: "boost",
+      },
+      {
+        id: "river-love-funny",
+        label: "幽默大笑回答：「當然是記住輝哥不準時開車跟踩噴水磁磚啊！」",
+        sublabel: "用政大在地梗把氣氛拉滿！",
+        tag: "幽默破冰",
+        delta: { san: 12, social: 12 },
+        outcomeText:
+          "對方被你逗得笑到差點嗆到飲料，兩人一路互相吐槽木柵生活走回校門口，感情在歡笑中自然升溫！",
+        loveEffect: "spark",
+      },
+    ],
+  },
+
+  // === 戀愛學分專屬事件 4：期中考週情侶遠距修羅場 ===
+  {
+    id: "evt-midterm-couple-test",
+    title: "期中修羅場・課業與戀愛學分的拉鋸",
+    location: "達賢圖書館 / 指南路宵夜攤",
+    category: "戀愛學分",
+    mood: "panic",
+    semesterRange: [3, 12],
+    narrative:
+      "期中考週進入白熱化！你明天有兩科超硬必修要考，手機卻傳來重要的人（心儀對象或另一半）有點低落的訊息：「我今天報告被教授電慘了，好想找你出來散步吃碗甜湯喔……」",
+    customPlaceholder: "例如：立刻買一碗熱紅豆湯送到對方宿舍樓下抱一下再回來唸書…",
+    choices: [
+      {
+        id: "couple-test-deliver",
+        label: "抽出半小時買熱甜湯去陪對方散步打氣，再一起回達賢拚到閉館！",
+        sublabel: "真正的時間管理大師，愛情與 GPA 我都要守住！",
+        tag: "滿分神隊友",
+        delta: { san: 12, gpa: 0.12, money: -180, liver: -6 },
+        outcomeText:
+          "看見你提著熱騰騰甜湯出現的那刻，對方眼睛瞬間亮了起來！互相打氣後你們一起在達賢高效衝刺，感情與成績雙雙過關！",
+        loveEffect: "boost",
+      },
+      {
+        id: "couple-test-all-in-love",
+        label: "暫時把課本收起來，專心陪對方逛醉夢溪聊天聊到心情轉晴",
+        sublabel: "分數可以再補，重要的人難過時不能缺席！",
+        tag: "戀愛至上",
+        delta: { san: 16, social: 10, gpa: -0.1, money: -220 },
+        outcomeText:
+          "你溫柔聽完對方所有的委屈，把對方的壞心情徹底清空！雖然隔天考試多猜了兩題，但你們之間的羈絆變得無堅不摧。",
+        loveEffect: "boost",
+      },
+      {
+        id: "couple-test-study-only",
+        label: "理性回覆「考完試再補給你大餐」，繼續關機閉關狂刷考古題",
+        sublabel: "先守住雙主修與 GPA 門檻再說！",
+        tag: "學業優先",
+        delta: { gpa: 0.22, san: -6 },
+        outcomeText:
+          "你的期中考拿了漂亮高分，但考完打開手機時對方回得有點冷淡，看來這週得好好花心思哄回來才行。",
+        loveEffect: "distance_test",
+      },
+    ],
+  },
+
   // === 新增 1：遇到傳教士 ===
   {
     id: "evt-campus-missionary",
@@ -603,11 +781,12 @@ export const NCCU_EVENTS: GameEvent[] = [
       {
         id: "temple-climb",
         label: "帶頭夜衝千階步道，在山頂對台北盆地大喊願望",
-        sublabel: "青春就是要熱血一次，順便祈求這學期歐趴！",
-        tag: "熱血青春",
+        sublabel: "青春就是要熱血一次（註：交往中將觸發指南宮情侶魔咒檢定！）",
+        tag: "魔咒考驗",
         delta: { san: 16, social: 12, liver: -5 },
         outcomeText:
           "滿身大汗爬上指南宮平台，整個台北燈海在腳下閃耀！大家拍下超好看的合照，成了你大學最難忘的夜晚之一。",
+        loveEffect: "zhinan_test",
       },
       {
         id: "temple-tea",

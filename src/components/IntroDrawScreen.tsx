@@ -10,12 +10,13 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { CampusBgTheme } from "@/components/CampusBackdrop";
+import { CAMPUS_BG_LABELS, CampusBgTheme } from "@/components/CampusBackdrop";
 import { NCCU_ALUMNI_AVATARS, pickAlumniForCollege } from "@/data/nccuAlumni";
 import {
   drawWeightedCollegeAndDepartment,
   RANDOM_STUDENT_NAMES,
 } from "@/data/nccuColleges";
+import { INITIAL_LOVE_PROFILE } from "@/data/nccuLove";
 import { NCCU_TRAITS } from "@/data/nccuTraits";
 import { computeInitialStats } from "@/hooks/useGameEngine";
 import { AlumniAvatar, PlayerProfile, Trait } from "@/types/game";
@@ -41,6 +42,7 @@ function drawWeightedProfile(name: string): PlayerProfile {
     drawProbabilityPercent: probabilityPercent,
     traits,
     avatar,
+    love: { ...INITIAL_LOVE_PROFILE },
   };
 }
 
@@ -88,7 +90,7 @@ export function IntroDrawScreen({
           className="inline-flex items-center gap-1.5 rounded-full border border-nccu-gold/70 bg-nccu-paper-card/90 px-3.5 py-1.5 text-xs font-bold text-nccu-navy shadow-card backdrop-blur-md transition hover:border-nccu-burgundy hover:text-nccu-burgundy"
         >
           <Building2 className="h-3.5 w-3.5 text-nccu-burgundy" />
-          校園背景：{bgTheme === "commerce" ? "商學院外觀" : "行政大樓"}（點我切換）
+          校園背景：{CAMPUS_BG_LABELS[bgTheme]}（點我切換）
         </button>
       </div>
 

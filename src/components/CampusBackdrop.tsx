@@ -3,13 +3,18 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-export type CampusBgTheme = "commerce" | "admin";
+export type CampusBgTheme = "monument" | "commerce" | "admin";
 
 interface CampusBackdropProps {
   theme: CampusBgTheme;
 }
 
-const BG_MAP: Record<CampusBgTheme, { src: string; alt: string }> = {
+const BG_MAP: Record<CampusBgTheme, { src: string; alt: string; isPhoto?: boolean }> = {
+  monument: {
+    src: "/bg/nccu-monument.jpg",
+    alt: "國立政治大學校門口與政大校碑經典風景背景",
+    isPhoto: true,
+  },
   commerce: {
     src: "/bg/nccu-commerce-building.jpg",
     alt: "國立政治大學商學院外觀日系水彩繪畫背景",
@@ -20,9 +25,15 @@ const BG_MAP: Record<CampusBgTheme, { src: string; alt: string }> = {
   },
 };
 
+export const CAMPUS_BG_LABELS: Record<CampusBgTheme, string> = {
+  monument: "政大校碑",
+  commerce: "商學院",
+  admin: "行政大樓",
+};
+
 /**
- * 全畫面日系輕小說水彩校園背景層（支援商學院外觀 / 行政大樓平滑切換）
- * 搭配柔和米白和紙半透明遮罩，讓插畫氛圍與介面文字清晰度兼具
+ * 全畫面政大校園背景層（預設為「政大校碑」，並可一鍵切換商學院／行政大樓）
+ * 搭配柔和米白和紙半透明柔光層，讓校碑風景清晰可見同時維持所有介面文字易讀性
  */
 export function CampusBackdrop({ theme }: CampusBackdropProps) {
   const current = BG_MAP[theme];
@@ -45,17 +56,23 @@ export function CampusBackdrop({ theme }: CampusBackdropProps) {
           <img
             src={current.src}
             alt={current.alt}
-            className="h-full w-full object-cover object-center opacity-55"
+            className={`h-full w-full object-cover object-center ${
+              current.isPhoto
+                ? "opacity-60 saturate-[0.9] brightness-[1.04]"
+                : "opacity-55"
+            }`}
           />
         </motion.div>
       </AnimatePresence>
 
-      {/* 米白和紙柔光氛圍層：讓插畫柔和呈現且卡片文字始終清晰易讀 */}
+      {/* 米白和紙柔光氛圍層 */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(247,243,235,0.68) 0%, rgba(247,243,235,0.52) 45%, rgba(239,231,216,0.72) 100%)",
+            theme === "monument"
+              ? "linear-gradient(180deg, rgba(247,243,235,0.62) 0%, rgba(247,243,235,0.50) 48%, rgba(239,231,216,0.72) 100%)"
+              : "linear-gradient(180deg, rgba(247,243,235,0.68) 0%, rgba(247,243,235,0.52) 45%, rgba(239,231,216,0.72) 100%)",
         }}
       />
 

@@ -8,6 +8,13 @@ import {
   drawSecondaryDepartmentAndPassRate,
 } from "@/data/nccuColleges";
 import {
+  drawRandomLovePartner,
+  getConfessChance,
+  getEncounterChance,
+  INITIAL_LOVE_PROFILE,
+  LOVE_CREDIT_AFFECTION_THRESHOLD,
+} from "@/data/nccuLove";
+import {
   evaluateCustomAction,
   fetchCampusEvent,
   resolveGameEnding,
@@ -82,6 +89,7 @@ export interface SecondaryApplicationResult {
 const INITIAL_COUNTERS: ActionCounters = {
   courseCount: 0,
   clubCount: 0,
+  loveCount: 0,
   internCount: 0,
   partTimeCount: 0,
   gradPrepCount: 0,
@@ -277,8 +285,12 @@ export function useGameEngine() {
 
   /** 開局抽卡完成後正式進入大一上學期 */
   const startNewLife = useCallback((newProfile: PlayerProfile) => {
-    const initialStats = computeInitialStats(newProfile);
-    setProfile(newProfile);
+    const normalizedProfile: PlayerProfile = {
+      ...newProfile,
+      love: newProfile.love ?? { ...INITIAL_LOVE_PROFILE },
+    };
+    const initialStats = computeInitialStats(normalizedProfile);
+    setProfile(normalizedProfile);
     setStats(initialStats);
     setSemesterIndex(1);
     setMaxSemesters(BASE_SEMESTERS);
@@ -492,20 +504,102 @@ export function useGameEngine() {
         return;
       }
 
-      const nextStats = applyDeltaToStats(stats, action.delta);
-      const nextAp = ap - action.apCost;
-      const nextLowLiver = hadLowLiver || (nextStats.liver > 0 && nextStats.liver < 20);
-
+      let effectiveDelta: StatDelta = { ...action.delta };
       let nextMaxSemesters = maxSemesters;
       let nextProfile = profile;
       let delayNotice: string | undefined;
       const extraAchIds: string[] = [];
+      let flavorText =
+        action.flavorTexts[Math.floor(Math.random() * action.flavorTexts.length)];
+
+      // 若為「💕 修戀愛學分」動態行動（邂逅 → 告白 → 校園約會衝親密度）
+      if (action.id === "love-credit") {
+        const currLove = profile.love ?? { ...INITIAL_LOVE_PROFILE };
+
+        if (currLove.status === "single" || currLove.status === "broken") {
+          const chance = getEncounterChance(stats.social);
+          const pct = Math.round(chance * 100);
+          if (Math.random() < chance) {
+            const partner = drawRandomLovePartner(currLove.partner?.id);
+            nextProfile = {
+              ...profile,
+              love: {
+                status: "crush",
+                partner,
+                affection: 36,
+                creditsEarned: false,
+                brokeZhinanCurse: currLove.brokeZhinanCurse,
+              },
+            };
+            setProfile(nextProfile);
+            effectiveDelta = { social: 10, san: 14, money: -450 };
+            flavorText = `💘 心動邂逅（社交觸發率 ${pct}%）！你在「${partner.metLocation}」遇見了【${partner.collegeName}・${partner.department}・${partner.name}】（${partner.traitTag}），彼此聊得超投契並互加聯絡方式，正式進入曖昧期！`;
+          } else {
+            effectiveDelta = { social: 9, san: 3, money: -300 };
+            flavorText = `這次在達賢與聯誼活動（當前邂逅率 ${pct}%）雖然還沒遇見命中註定的人，但你多認識了幾位跨院同學，社交人脈 +9！把社交拉高到 55 以上脫單機率會大幅上升喔！`;
+          }
+        } else if (currLove.status === "crush" && currLove.partner) {
+          const chance = getConfessChance(currLove.affection, stats.social);
+          const pct = Math.round(chance * 100);
+          if (Math.random() < chance) {
+            const nextAff = Math.min(100, currLove.affection + 22);
+            const earned = nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                status: "dating",
+                affection: nextAff,
+                creditsEarned: earned,
+              },
+            };
+            setProfile(nextProfile);
+            if (earned) extraAchIds.push("ach-love-credits");
+            effectiveDelta = { san: 20, social: 10, money: -500 };
+            flavorText = `🎉 告白成功（成功率 ${pct}%）！景美溪河堤晚風吹拂下，【${currLove.partner.department}・${currLove.partner.name}】笑著答應和你在一起！親密度升至 ${nextAff}（達 70 即正式修滿政大戀愛學分）！`;
+          } else {
+            const nextAff = Math.min(68, currLove.affection + 10);
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                affection: nextAff,
+              },
+            };
+            setProfile(nextProfile);
+            effectiveDelta = { san: -4, social: 4, money: -400 };
+            flavorText = `你鼓起勇氣試探心意（成功率 ${pct}%），${currLove.partner.name} 臉紅著說「我們再多相處一陣子好嗎？」雖然還沒正式交往，但親密度升至 ${nextAff}，下次告白更穩了！`;
+          }
+        } else if (currLove.status === "dating" && currLove.partner) {
+          const nextAff = Math.min(100, currLove.affection + 24);
+          const newlyEarned =
+            !currLove.creditsEarned && nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+          const earned = currLove.creditsEarned || nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+          nextProfile = {
+            ...profile,
+            love: {
+              ...currLove,
+              affection: nextAff,
+              creditsEarned: earned,
+            },
+          };
+          setProfile(nextProfile);
+          if (earned) extraAchIds.push("ach-love-credits");
+          if (newlyEarned) {
+            delayNotice = `💕 恭喜修滿「政大戀愛學分」！與 ${currLove.partner.name} 親密度已達 ${nextAff} / 100！`;
+          }
+        }
+      }
+
+      const nextStats = applyDeltaToStats(stats, effectiveDelta);
+      const nextAp = ap - action.apCost;
+      const nextLowLiver = hadLowLiver || (nextStats.liver > 0 && nextStats.liver < 20);
 
       // 若為「申請海外交換」，必延畢 +2 學期
       if (action.id === "study-exchange") {
         const delay = action.causesDelaySemesters ?? 2;
         nextMaxSemesters = Math.min(ABSOLUTE_MAX_SEMESTERS, maxSemesters + delay);
-        nextProfile = { ...profile, hasExchanged: true };
+        nextProfile = { ...nextProfile, hasExchanged: true };
         setProfile(nextProfile);
         setMaxSemesters(nextMaxSemesters);
         extraAchIds.push("ach-exchange-traveler");
@@ -516,15 +610,13 @@ export function useGameEngine() {
         ...actionCounters,
         courseCount: actionCounters.courseCount + (action.id === "course-grind" ? 1 : 0),
         clubCount: actionCounters.clubCount + (action.id === "club-life" ? 1 : 0),
+        loveCount: actionCounters.loveCount + (action.id === "love-credit" ? 1 : 0),
         internCount: actionCounters.internCount + (action.id === "apply-internship" ? 1 : 0),
         partTimeCount: actionCounters.partTimeCount + (action.id === "part-time-job" ? 1 : 0),
         gradPrepCount: actionCounters.gradPrepCount + (action.id === "grad-school-prep" ? 1 : 0),
         restCount: actionCounters.restCount + (action.id === "heal-and-chill" ? 1 : 0),
         exchangeCount: actionCounters.exchangeCount + (action.id === "study-exchange" ? 1 : 0),
       };
-
-      const flavorText =
-        action.flavorTexts[Math.floor(Math.random() * action.flavorTexts.length)];
 
       setStats(nextStats);
       setAp(nextAp);
@@ -534,11 +626,11 @@ export function useGameEngine() {
         actionName: action.name,
         icon: action.icon,
         text: flavorText,
-        delta: action.delta,
+        delta: effectiveDelta,
         delayNotice,
       });
 
-      triggerFloatingDeltas(action.delta);
+      triggerFloatingDeltas(effectiveDelta);
 
       setStoryLog((prev) => [
         {
@@ -548,7 +640,7 @@ export function useGameEngine() {
           phaseLabel: "學期行動",
           title: `${action.icon} ${action.name}`,
           summary: delayNotice ? `${flavorText}（${delayNotice}）` : flavorText,
-          delta: action.delta,
+          delta: effectiveDelta,
           kind: "action",
         },
         ...prev,
@@ -644,7 +736,161 @@ export function useGameEngine() {
     async (choice: GameEventChoice) => {
       if (!profile || !currentEvent || eventOutcome || isLoadingAI) return;
 
-      const nextStats = applyDeltaToStats(stats, choice.delta);
+      let effectiveDelta: StatDelta = { ...choice.delta };
+      let outcomeText = choice.outcomeText;
+      let nextProfile = profile;
+      const extraIds = choice.unlockAchievementId ? [choice.unlockAchievementId] : [];
+
+      // 戀愛學分事件連動判定
+      if (choice.loveEffect) {
+        const currLove = profile.love ?? { ...INITIAL_LOVE_PROFILE };
+
+        if (choice.loveEffect === "spark") {
+          if (currLove.status === "single" || currLove.status === "broken") {
+            const partner = drawRandomLovePartner(currLove.partner?.id);
+            nextProfile = {
+              ...profile,
+              love: {
+                status: "crush",
+                partner,
+                affection: 38,
+                creditsEarned: false,
+                brokeZhinanCurse: currLove.brokeZhinanCurse,
+              },
+            };
+            outcomeText += ` 💕 你與【${partner.department}・${partner.name}】擦出曖昧火花（親密度 38）！`;
+          } else {
+            const nextAff = Math.min(100, currLove.affection + 16);
+            const earned =
+              currLove.status === "dating" &&
+              nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                affection: nextAff,
+                creditsEarned: currLove.creditsEarned || earned,
+              },
+            };
+            if (earned) extraIds.push("ach-love-credits");
+            outcomeText += ` 💕 與 ${currLove.partner?.name ?? "心儀對象"} 的親密度升至 ${nextAff}！`;
+          }
+          setProfile(nextProfile);
+        } else if (choice.loveEffect === "boost") {
+          if (currLove.status === "single" || currLove.status === "broken") {
+            const partner = drawRandomLovePartner(currLove.partner?.id);
+            nextProfile = {
+              ...profile,
+              love: {
+                status: "crush",
+                partner,
+                affection: 44,
+                creditsEarned: false,
+                brokeZhinanCurse: currLove.brokeZhinanCurse,
+              },
+            };
+            outcomeText += ` 💕 邂逅【${partner.department}・${partner.name}】並迅速進入高甜曖昧期（親密度 44）！`;
+          } else if (currLove.status === "crush") {
+            const nextAff = Math.min(100, currLove.affection + 20);
+            const upgradedToDating = nextAff >= 55;
+            const earned =
+              upgradedToDating && nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                status: upgradedToDating ? "dating" : "crush",
+                affection: nextAff,
+                creditsEarned: earned,
+              },
+            };
+            if (earned) extraIds.push("ach-love-credits");
+            outcomeText += upgradedToDating
+              ? ` 🎉 感情升溫到最高點，你與 ${currLove.partner?.name} 正式脫單交往（親密度 ${nextAff}）！`
+              : ` 💕 與 ${currLove.partner?.name} 的親密度提升至 ${nextAff}！`;
+          } else {
+            const nextAff = Math.min(100, currLove.affection + 20);
+            const earned = nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                affection: nextAff,
+                creditsEarned: currLove.creditsEarned || earned,
+              },
+            };
+            if (earned) extraIds.push("ach-love-credits");
+            outcomeText += earned
+              ? ` 💕 甜蜜爆表！親密度達 ${nextAff}，正式修滿政大戀愛學分！`
+              : ` 💕 與 ${currLove.partner?.name} 感情升溫（親密度 ${nextAff}）！`;
+          }
+          setProfile(nextProfile);
+        } else if (choice.loveEffect === "distance_test") {
+          if (currLove.status === "dating" || currLove.status === "crush") {
+            const nextAff = Math.max(10, currLove.affection - 14);
+            nextProfile = {
+              ...profile,
+              love: {
+                ...currLove,
+                affection: nextAff,
+                creditsEarned:
+                  currLove.status === "dating" &&
+                  nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD,
+              },
+            };
+            setProfile(nextProfile);
+            outcomeText += ` 🧊 稍微冷落了 ${currLove.partner?.name}，親密度降至 ${nextAff}。`;
+          }
+        } else if (choice.loveEffect === "zhinan_test") {
+          if (currLove.status === "dating" && currLove.partner) {
+            if (currLove.affection >= 75) {
+              nextProfile = {
+                ...profile,
+                love: {
+                  ...currLove,
+                  affection: Math.min(100, currLove.affection + 10),
+                  creditsEarned: true,
+                  brokeZhinanCurse: true,
+                },
+              };
+              setProfile(nextProfile);
+              extraIds.push("ach-break-zhinan-curse", "ach-love-credits");
+              outcomeText += ` ⛩️【打破指南宮魔咒！】你與 ${currLove.partner.name} 感情深厚（親密度達標），連呂洞賓都被你們閃到甘拜下風，解鎖傳說成就！`;
+            } else if (Math.random() < 0.55) {
+              nextProfile = {
+                ...profile,
+                love: {
+                  status: "broken",
+                  partner: currLove.partner,
+                  affection: 0,
+                  creditsEarned: false,
+                  brokeZhinanCurse: false,
+                },
+              };
+              setProfile(nextProfile);
+              effectiveDelta = {
+                ...effectiveDelta,
+                san: (effectiveDelta.san ?? 0) - 24,
+              };
+              outcomeText += ` 💔【指南宮魔咒應驗！】因感情根基尚淺（親密度未滿 75），下山後你與 ${currLove.partner.name} 竟爆發爭執和平分手，戀愛學分被迫停修……`;
+            } else {
+              const nextAff = Math.min(100, currLove.affection + 8);
+              nextProfile = {
+                ...profile,
+                love: {
+                  ...currLove,
+                  affection: nextAff,
+                  creditsEarned: nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD,
+                },
+              };
+              setProfile(nextProfile);
+              outcomeText += ` ⛩️ 驚險閃過指南宮情侶魔咒！你與 ${currLove.partner.name} 牽手平安下山，親密度微升至 ${nextAff}！`;
+            }
+          }
+        }
+      }
+
+      const nextStats = applyDeltaToStats(stats, effectiveDelta);
       const nextLowLiver = hadLowLiver || (nextStats.liver > 0 && nextStats.liver < 20);
 
       setStats(nextStats);
@@ -652,11 +898,11 @@ export function useGameEngine() {
       setEventOutcome({
         title: choice.label,
         tag: choice.tag,
-        text: choice.outcomeText,
-        delta: choice.delta,
+        text: outcomeText,
+        delta: effectiveDelta,
       });
 
-      triggerFloatingDeltas(choice.delta);
+      triggerFloatingDeltas(effectiveDelta);
 
       setStoryLog((prev) => [
         {
@@ -665,14 +911,13 @@ export function useGameEngine() {
           semesterLabel,
           phaseLabel: subPhase === "event_midterm" ? "期中事件" : "期末事件",
           title: `${currentEvent.title} → ${choice.tag}`,
-          summary: choice.outcomeText,
-          delta: choice.delta,
+          summary: outcomeText,
+          delta: effectiveDelta,
           kind: "event",
         },
         ...prev,
       ]);
 
-      const extraIds = choice.unlockAchievementId ? [choice.unlockAchievementId] : [];
       const mergedAchievements = unlockAchievements(
         nextStats,
         actionCounters,
@@ -686,7 +931,7 @@ export function useGameEngine() {
           triggerEnding(
             "early_liver",
             nextStats,
-            profile,
+            nextProfile,
             semesterIndex,
             maxSemesters,
             mergedAchievements,
@@ -701,7 +946,7 @@ export function useGameEngine() {
           triggerEnding(
             "early_san",
             nextStats,
-            profile,
+            nextProfile,
             semesterIndex,
             maxSemesters,
             mergedAchievements,

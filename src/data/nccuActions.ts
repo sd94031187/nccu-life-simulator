@@ -334,6 +334,61 @@ export function getActionsForProfile(profile: PlayerProfile): SemesterAction[] {
     ],
   };
 
+  // 5.5 戀愛學分動態行動卡牌（依單身／曖昧／穩定交往狀態切換）
+  const loveStatus = profile.love?.status ?? "single";
+  const partnerName = profile.love?.partner?.name ?? "心儀對象";
+
+  const loveAction: SemesterAction =
+    loveStatus === "dating"
+      ? {
+          id: "love-credit",
+          name: "修戀愛學分：校園約會",
+          subtitle: `與 ${partnerName} 逛醉夢溪＆達賢（親密度≥70修滿）`,
+          icon: "🌹",
+          apCost: 1,
+          minSemester: 1,
+          description:
+            "與另一半約會加溫！大幅提升親密度與精神狀態，花一點約會基金；穩定交往且親密度達 70 以上即正式修滿「政大戀愛學分」！",
+          delta: { san: 16, social: 6, money: -1200, gpa: -0.02 },
+          accent: "rose",
+          flavorTexts: [
+            `你和 ${partnerName} 牽手沿著景美溪河堤散步看夕陽，覺得連木柵潮濕的空氣都變甜了！`,
+            `兩個人在達賢圖書館並肩讀完書後去指南路吃熱騰騰的拉麵，感情急速升溫！`,
+            `週末一起搭貓纜上貓空喝茶看台北夜景，彼此的默契又更近了一步！`,
+          ],
+        }
+      : loveStatus === "crush"
+        ? {
+            id: "love-credit",
+            name: "修戀愛學分：河堤告白",
+            subtitle: `向 ${partnerName} 告白衝脫單（社交與親密度越高越穩）`,
+            icon: "💌",
+            apCost: 1,
+            minSemester: 1,
+            description:
+              "在景美溪河堤或醉夢溪畔向曖昧對象勇敢告白！成功將正式脫單進入「穩定交往中」，朝修滿政大戀愛學分邁進！",
+            delta: { san: 8, social: 8, money: -500 },
+            accent: "rose",
+            flavorTexts: [
+              `夕陽映照在醉夢溪畔，你鼓起勇氣向 ${partnerName} 說出藏在心底已久的心意……`,
+            ],
+          }
+        : {
+            id: "love-credit",
+            name: "修戀愛學分：校園邂逅",
+            subtitle: "跨院聯誼、達賢共讀（社交越高越容易心動脫單）",
+            icon: "💕",
+            apCost: 1,
+            minSemester: 1,
+            description:
+              "主動出擊修「政大戀愛學分」！社交人脈越高，越容易在達賢、四維堂或指南路咖啡廳邂逅心儀的政大同學開啟曖昧！",
+            delta: { social: 10, san: 6, money: -450 },
+            accent: "rose",
+            flavorTexts: [
+              "你精心打扮參加跨院聯誼與達賢讀書聚會，期待文山區的雨季能遇見一起撐傘的人。",
+            ],
+          };
+
   const partTimeAction: SemesterAction = {
     id: "part-time-job",
     name: "打工賺生活費",
@@ -373,6 +428,7 @@ export function getActionsForProfile(profile: PlayerProfile): SemesterAction[] {
   return [
     studyAction,
     clubAction,
+    loveAction,
     partTimeAction,
     exchangeAction,
     internAction,

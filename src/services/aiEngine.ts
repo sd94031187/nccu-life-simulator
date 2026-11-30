@@ -238,6 +238,12 @@ function buildContextAwareMockResponse(
         body: `遇上「${currentEvent.title}」，你毫不糾結地回答「${text}」，決定按原本步調行事。省下了不少體力與麻煩，日子過得相當安穩。`,
         delta: { liver: 8, san: 6, social: -3 },
       },
+      戀愛學分: {
+        title: "果斷發好人卡！專心拚學業與前途",
+        tag: "單身萬歲",
+        body: `面對「${currentEvent.title}」的粉紅泡泡，你冷靜直白地說了句「${text}」，決定先把重心留給課業與自己。雖然戀愛學分暫時停修，但荷包跟專注度守得超穩！`,
+        delta: { gpa: 0.08, san: 4, social: -5 },
+      },
     };
 
     const chosen = refusalByCategory[cat];
@@ -362,6 +368,12 @@ function buildContextAwareMockResponse(
       body: `遇上「${currentEvent.title}」，你靈光一閃回應了「${text}」。這個出其不意的發展讓原本平凡的校園插曲瞬間變成有趣回憶，心情也跟著明朗起來！`,
       delta: { san: 10, social: 8, liver: -3 },
     },
+    戀愛學分: {
+      title: "青春滿點的政大戀愛番外篇！",
+      tag: "心動展開",
+      body: `在${currentEvent.location}的浪漫氣氛裡，你出乎意料地拋出「${text}」！對方被你獨特又真誠的反應逗得臉紅又大笑，兩人的校園戀愛學分悄悄加分了！`,
+      delta: { san: 14, social: 10 },
+    },
   };
 
   const fallback = byCategoryFallback[cat];
@@ -422,6 +434,12 @@ export async function resolveGameEnding(
     ending = NCCU_ENDINGS.early_zhinan_monk;
   } else {
     if (
+      player.love?.creditsEarned &&
+      player.love.status === "dating" &&
+      finalStats.gpa >= 3.2
+    ) {
+      ending = NCCU_ENDINGS.grad_campus_sweethearts;
+    } else if (
       finalStats.gpa >= 3.85 ||
       (finalStats.gpa >= 3.65 && actionCounters.gradPrepCount >= 2) ||
       Boolean(player.doubleMajor)
@@ -448,6 +466,11 @@ export async function resolveGameEnding(
   }
   const extraMilestones: string[] = [];
   if (player.hasExchanged) extraMilestones.push("完成海外姊妹校交換");
+  if (player.love?.creditsEarned && player.love.partner) {
+    extraMilestones.push(
+      `與${player.love.partner.department}的${player.love.partner.name}修滿政大戀愛學分`
+    );
+  }
   if (maxSemesters > 8) {
     extraMilestones.push(`共歷經 ${maxSemesters} 學期（光榮延畢）`);
   }

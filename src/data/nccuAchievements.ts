@@ -90,6 +90,22 @@ export const NCCU_ACHIEVEMENTS: Achievement[] = [
     rarity: "silver",
   },
   {
+    id: "ach-love-credits",
+    title: "政大戀愛學分修滿",
+    icon: "💕",
+    description: "成功在政大脫單且親密度突破 70！連木柵的雨都成了你們專屬的浪漫濾鏡。",
+    conditionHint: "穩定交往中且親密度達 70 以上",
+    rarity: "gold",
+  },
+  {
+    id: "ach-break-zhinan-curse",
+    title: "打破指南宮魔咒",
+    icon: "⛩️",
+    description: "交往中攜手夜衝指南宮卻感情依舊堅如磐石，呂洞賓只能含笑送上祝福！",
+    conditionHint: "高親密度交往中登上指南宮並通過考驗",
+    rarity: "legendary",
+  },
+  {
     id: "ach-graduate-legend",
     title: "政大畢業生還者",
     icon: "🏆",

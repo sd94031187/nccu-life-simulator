@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { BookOpen, Brain, Coins, Flame, RefreshCw, Users } from "lucide-react";
+import { BookOpen, Brain, Coins, Flame, Heart, RefreshCw, Users } from "lucide-react";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { StatBar } from "@/components/StatBar";
 import { NCCU_ALUMNI_AVATARS } from "@/data/nccuAlumni";
+import {
+  getConfessChance,
+  getEncounterChance,
+  LOVE_CREDIT_AFFECTION_THRESHOLD,
+} from "@/data/nccuLove";
 import { AlumniAvatar, PlayerProfile, PlayerStats } from "@/types/game";
 
 interface LeftSidebarProps {
@@ -240,6 +245,97 @@ export function LeftSidebar({
             hint="上限標尺 NT$30,000（實際存款可持續累積）"
           />
         </div>
+      </div>
+
+      {/* 💕 政大戀愛學分專屬狀態卡 */}
+      <div className="paper-card rounded-2xl p-4">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="flex items-center gap-1.5 font-serif text-sm font-black text-nccu-navy">
+            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
+            政大戀愛學分
+          </h3>
+          {profile.love?.creditsEarned ? (
+            <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+              ✅ 已修滿學分
+            </span>
+          ) : profile.love?.status === "dating" ? (
+            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+              💕 穩定交往中
+            </span>
+          ) : profile.love?.status === "crush" ? (
+            <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-bold text-pink-700">
+              💘 曖昧升溫中
+            </span>
+          ) : profile.love?.status === "broken" ? (
+            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+              💔 魔咒療傷中
+            </span>
+          ) : (
+            <span className="rounded-full bg-nccu-navy/10 px-2 py-0.5 text-[10px] font-bold text-nccu-navy">
+              單身修煉中
+            </span>
+          )}
+        </div>
+
+        {profile.love?.partner && profile.love.status !== "broken" ? (
+          <div className="space-y-2">
+            <div className="rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-nccu-navy">
+                  {profile.love.partner.emoji} {profile.love.partner.name}
+                </span>
+                <span className="text-[10px] font-bold text-rose-700">
+                  {profile.love.partner.department}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[10px] text-nccu-ink-muted">
+                {profile.love.partner.traitTag}
+              </p>
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center justify-between text-[11px]">
+                <span className="font-bold text-nccu-navy">戀愛親密度</span>
+                <span className="font-mono font-bold text-rose-600">
+                  {profile.love.affection} / 100
+                </span>
+              </div>
+              <div className="relative h-2 w-full overflow-hidden rounded-full bg-rose-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-600 transition-all duration-300"
+                  style={{ width: `${Math.min(100, profile.love.affection)}%` }}
+                />
+              </div>
+              <p className="mt-1 text-[10px] text-nccu-ink-muted">
+                {profile.love.creditsEarned
+                  ? "🎉 已達標！保持穩定交往畢業可解鎖「神仙眷侶」結局（親密度≥75 可破指南宮魔咒！）"
+                  : profile.love.status === "dating"
+                    ? `再提升 ${Math.max(0, LOVE_CREDIT_AFFECTION_THRESHOLD - profile.love.affection)} 點親密度即修滿戀愛學分！`
+                    : `目前河堤告白成功率約 ${Math.round(
+                        getConfessChance(profile.love.affection, stats.social) * 100
+                      )}%（可於右側發動告白）`}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50/40 px-3 py-2.5 text-[11px] leading-relaxed text-nccu-ink-muted">
+            {profile.love?.status === "broken" ? (
+              <>
+                才剛歷經指南宮分手魔咒洗禮……整理心情後仍可到右側重新「修戀愛學分」展開新戀情！
+              </>
+            ) : (
+              <>
+                條件：先透過右側「💕 修戀愛學分」邂逅心儀對象並告白脫單，將親密度衝至{" "}
+                <strong className="text-rose-700">70 以上</strong>即修滿！
+                <br />
+                目前社交邂逅成功率：
+                <strong className="font-mono text-rose-700">
+                  {Math.round(getEncounterChance(stats.social) * 100)}%
+                </strong>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </aside>
   );

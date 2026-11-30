@@ -4,7 +4,11 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Award, Building2, RotateCcw, Sparkles } from "lucide-react";
 import { BgmPlayer } from "@/components/BgmPlayer";
-import { CampusBackdrop, CampusBgTheme } from "@/components/CampusBackdrop";
+import {
+  CAMPUS_BG_LABELS,
+  CampusBackdrop,
+  CampusBgTheme,
+} from "@/components/CampusBackdrop";
 import { CenterStage } from "@/components/CenterStage";
 import { DoubleMajorModal } from "@/components/DoubleMajorModal";
 import { EndingModal } from "@/components/EndingModal";
@@ -18,7 +22,7 @@ export default function HomePage() {
   const game = useGameEngine();
   const [showDoubleMajorModal, setShowDoubleMajorModal] = useState(false);
   const [geminiConnected, setGeminiConnected] = useState(false);
-  const [bgTheme, setBgTheme] = useState<CampusBgTheme>("commerce");
+  const [bgTheme, setBgTheme] = useState<CampusBgTheme>("monument");
 
   useEffect(() => {
     fetch("/api/gemini/status")
@@ -30,7 +34,13 @@ export default function HomePage() {
   }, []);
 
   const toggleBgTheme = () =>
-    setBgTheme((prev) => (prev === "commerce" ? "admin" : "commerce"));
+    setBgTheme((prev) =>
+      prev === "monument"
+        ? "commerce"
+        : prev === "commerce"
+          ? "admin"
+          : "monument"
+    );
 
   return (
     <div className="relative min-h-screen">
@@ -145,7 +155,7 @@ export default function HomePage() {
             >
               <Building2 className="h-3.5 w-3.5 text-nccu-burgundy" />
               <span className="hidden sm:inline">背景：</span>
-              {bgTheme === "commerce" ? "商學院" : "行政大樓"}
+              {CAMPUS_BG_LABELS[bgTheme]}
             </button>
 
             <button

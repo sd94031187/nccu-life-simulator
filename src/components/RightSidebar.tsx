@@ -24,6 +24,7 @@ const ACCENT_STYLES: Record<SemesterAction["accent"], string> = {
   emerald: "border-l-emerald-600 hover:border-emerald-500/60",
   slate: "border-l-teal-600 hover:border-teal-500/60",
   purple: "border-l-purple-600 hover:border-purple-500/60",
+  rose: "border-l-rose-500 hover:border-rose-400/60",
 };
 
 const QUICK_STAT_NAME: Record<StatKey, string> = {

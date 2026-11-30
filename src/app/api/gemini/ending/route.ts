@@ -15,6 +15,11 @@ export async function POST(req: Request) {
       body.player.doubleMajor ? `雙主修 ${body.player.doubleMajor.department}` : "",
       body.player.minor ? `輔系 ${body.player.minor.department}` : "",
       body.player.hasExchanged ? "曾赴海外交換" : "",
+      body.player.love?.creditsEarned && body.player.love.partner
+        ? `與${body.player.love.partner.department}${body.player.love.partner.name}修滿政大戀愛學分`
+        : body.player.love?.status === "broken"
+          ? "曾歷經指南宮分手魔咒洗禮"
+          : "單身專心拚學業",
     ]
       .filter(Boolean)
       .join("、");
