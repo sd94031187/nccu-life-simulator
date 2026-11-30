@@ -17,9 +17,8 @@ import {
   RANDOM_STUDENT_NAMES,
 } from "@/data/nccuColleges";
 import { INITIAL_LOVE_PROFILE } from "@/data/nccuLove";
-import { NCCU_TRAITS } from "@/data/nccuTraits";
 import { computeInitialStats } from "@/hooks/useGameEngine";
-import { AlumniAvatar, PlayerProfile, Trait } from "@/types/game";
+import { AlumniAvatar, PlayerProfile } from "@/types/game";
 
 interface IntroDrawScreenProps {
   onStartGame: (profile: PlayerProfile) => void;
@@ -30,8 +29,6 @@ interface IntroDrawScreenProps {
 function drawWeightedProfile(name: string): PlayerProfile {
   const { college, department, probabilityPercent } =
     drawWeightedCollegeAndDepartment();
-  const shuffledTraits = [...NCCU_TRAITS].sort(() => Math.random() - 0.5);
-  const traits: Trait[] = shuffledTraits.slice(0, 2);
   const avatar = pickAlumniForCollege(college.id);
 
   return {
@@ -40,7 +37,6 @@ function drawWeightedProfile(name: string): PlayerProfile {
     department: department.name,
     departmentEnrollment: department.enrollment,
     drawProbabilityPercent: probabilityPercent,
-    traits,
     avatar,
     love: { ...INITIAL_LOVE_PROFILE },
   };
@@ -70,7 +66,7 @@ export function IntroDrawScreen({
       setDrawnProfile(next);
       setDrawSeed((s) => s + 1);
       setIsDrawing(false);
-    }, 480);
+    }, 440);
   };
 
   const handleSelectAlumni = (avatar: AlumniAvatar) => {
@@ -117,7 +113,7 @@ export function IntroDrawScreen({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-nccu-ink sm:text-base">
           依據政大各系真實大學部在學人數加權抽籤！每個科系都有專屬實習與國考路線，
           <br className="hidden sm:inline" />
-          下學期還能拚 114 學年真實通過率的雙主修／輔系與大二海外交換（必延畢）！
+          下學期還能拚 114 學年真實通過率的雙主修／輔系、修戀愛學分與大二海外交換！
         </p>
       </motion.div>
 
@@ -126,7 +122,7 @@ export function IntroDrawScreen({
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1 }}
-        className="paper-card card-gold-frame w-full max-w-5xl rounded-3xl p-6 sm:p-8"
+        className="paper-card card-gold-frame w-full max-w-4xl rounded-3xl p-6 sm:p-8"
       >
         {/* 姓名輸入列 */}
         <div className="flex flex-col items-stretch justify-between gap-4 border-b border-nccu-navy/10 pb-6 sm:flex-row sm:items-end">
@@ -193,7 +189,7 @@ export function IntroDrawScreen({
         </div>
 
         {/* 抽卡動畫區 */}
-        <div className="mt-6 min-h-[310px]">
+        <div className="mt-6 min-h-[280px]">
           <AnimatePresence mode="wait">
             {!drawnProfile && !isDrawing && (
               <motion.div
@@ -201,38 +197,37 @@ export function IntroDrawScreen({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col items-center justify-center py-10 text-center"
+                className="flex flex-col items-center justify-center py-8 text-center"
               >
-                <div className="mb-5 flex items-center justify-center gap-3">
-                  {["實人數系級", "政大天賦 I", "政大天賦 II"].map(
-                    (cardTitle, i) => (
-                      <motion.div
-                        key={cardTitle}
-                        animate={{ y: [0, -5, 0] }}
-                        transition={{
-                          duration: 2.6,
-                          repeat: Infinity,
-                          delay: i * 0.25,
-                        }}
-                        className="flex h-36 w-24 flex-col items-center justify-center rounded-2xl border-2 border-nccu-gold/70 bg-gradient-to-b from-nccu-navy to-nccu-navy-deep p-2 text-nccu-paper shadow-card sm:h-40 sm:w-28"
-                      >
-                        <span className="mb-2 text-2xl opacity-90">
-                          {i === 0 ? "🏛️" : "✨"}
-                        </span>
-                        <span className="font-serif text-xs font-bold tracking-wider text-nccu-gold-light">
-                          {cardTitle}
-                        </span>
-                        <span className="mt-1 text-[10px] text-white/60">
-                          尚未翻開
-                        </span>
-                      </motion.div>
-                    )
-                  )}
+                <div className="mb-5 flex items-center justify-center gap-4">
+                  {[
+                    { title: "錄取系級卡", icon: "🏛️" },
+                    { title: "代表校友卡", icon: "🎓" },
+                  ].map((card, i) => (
+                    <motion.div
+                      key={card.title}
+                      animate={{ y: [0, -5, 0] }}
+                      transition={{
+                        duration: 2.6,
+                        repeat: Infinity,
+                        delay: i * 0.3,
+                      }}
+                      className="flex h-36 w-28 flex-col items-center justify-center rounded-2xl border-2 border-nccu-gold/70 bg-gradient-to-b from-nccu-navy to-nccu-navy-deep p-3 text-nccu-paper shadow-card sm:h-40 sm:w-32"
+                    >
+                      <span className="mb-2 text-2xl opacity-90">{card.icon}</span>
+                      <span className="font-serif text-xs font-bold tracking-wider text-nccu-gold-light">
+                        {card.title}
+                      </span>
+                      <span className="mt-1 text-[10px] text-white/60">
+                        尚未翻開
+                      </span>
+                    </motion.div>
+                  ))}
                 </div>
                 <p className="text-sm text-nccu-ink-muted">
                   點擊右上角{" "}
                   <strong className="text-nccu-burgundy">「開始新人生」</strong>
-                  ，依政大各系真實人數比例抽取你的錄取科系、雙天賦與代表校友頭像！
+                  ，依政大各系真實人數比例抽取你的錄取系級與代表校友頭像！
                 </p>
               </motion.div>
             )}
@@ -243,7 +238,7 @@ export function IntroDrawScreen({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col items-center justify-center py-16"
+                className="flex flex-col items-center justify-center py-14"
               >
                 <motion.div
                   animate={{ rotateY: [0, 180, 360], scale: [1, 1.08, 1] }}
@@ -266,9 +261,9 @@ export function IntroDrawScreen({
                 exit={{ opacity: 0 }}
                 className="space-y-5"
               >
-                {/* 三張翻開的命運卡牌 */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {/* 卡牌 1：錄取學院與系級（含在學人數與機率） */}
+                {/* 兩張翻開的入學命運卡牌：錄取系級卡 × 代表校友卡 */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {/* 卡牌 1：錄取學院與系級 */}
                   <motion.div
                     initial={{ opacity: 0, rotateY: 90, y: 12 }}
                     animate={{ opacity: 1, rotateY: 0, y: 0 }}
@@ -282,22 +277,22 @@ export function IntroDrawScreen({
                         </span>
                         <span className="text-lg">🏛️</span>
                       </div>
-                      <h3 className="font-serif text-xl font-black tracking-wide text-white">
+                      <h3 className="font-serif text-2xl font-black tracking-wide text-white">
                         {drawnProfile.college.name}
                       </h3>
-                      <p className="mt-0.5 text-sm font-bold text-nccu-gold-light">
+                      <p className="mt-0.5 text-base font-bold text-nccu-gold-light">
                         {drawnProfile.department}
                       </p>
-                      <p className="mt-2.5 text-xs italic text-white/80">
+                      <p className="mt-2.5 text-xs italic text-white/85">
                         「{drawnProfile.college.tagline}」
                       </p>
                       <p className="mt-2 text-xs leading-relaxed text-white/75">
                         {drawnProfile.college.description}
                       </p>
                     </div>
-                    <div className="mt-3 flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] text-nccu-gold-light">
+                    <div className="mt-4 flex items-center justify-between rounded-lg bg-white/10 px-3 py-2 text-xs text-nccu-gold-light">
                       <span className="flex items-center gap-1">
-                        <Users className="h-3 w-3" />
+                        <Users className="h-3.5 w-3.5" />
                         在學約 {drawnProfile.departmentEnrollment} 人
                       </span>
                       <span className="font-mono font-bold">
@@ -306,75 +301,61 @@ export function IntroDrawScreen({
                     </div>
                   </motion.div>
 
-                  {/* 卡牌 2 & 3：兩個政大天賦 */}
-                  {drawnProfile.traits.map((trait, index) => (
-                    <motion.div
-                      key={trait.id}
-                      initial={{ opacity: 0, rotateY: 90, y: 12 }}
-                      animate={{ opacity: 1, rotateY: 0, y: 0 }}
-                      transition={{ duration: 0.45, delay: 0.2 + index * 0.14 }}
-                      className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-nccu-gold/60 bg-white/95 p-5 shadow-card"
-                    >
-                      <div>
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="rounded-full bg-nccu-burgundy/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-nccu-burgundy">
-                            政大天賦 {index === 0 ? "I" : "II"}
-                          </span>
-                          <span
-                            className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-black ${
-                              trait.rarity === "SSR"
-                                ? "bg-amber-400/25 text-amber-800 ring-1 ring-amber-400"
-                                : trait.rarity === "SR"
-                                  ? "bg-nccu-burgundy/15 text-nccu-burgundy"
-                                  : "bg-nccu-navy/10 text-nccu-navy"
-                            }`}
-                          >
-                            {trait.rarity}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-2xl">{trait.icon}</span>
-                          <h3 className="font-serif text-lg font-black text-nccu-navy">
-                            {trait.name}
+                  {/* 卡牌 2：代表你的政大知名校友／創校傳奇 */}
+                  <motion.div
+                    initial={{ opacity: 0, rotateY: 90, y: 12 }}
+                    animate={{ opacity: 1, rotateY: 0, y: 0 }}
+                    transition={{ duration: 0.45, delay: 0.2 }}
+                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-nccu-gold/70 bg-white/95 p-5 shadow-card"
+                  >
+                    <div>
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="rounded-full bg-nccu-burgundy/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-nccu-burgundy">
+                          代表校友／創校傳奇卡
+                        </span>
+                        <span className="text-xs font-bold text-nccu-navy">
+                          共 {NCCU_ALUMNI_AVATARS.length} 位可切換
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={drawnProfile.avatar.imagePath}
+                          alt={drawnProfile.avatar.name}
+                          className="h-24 w-24 shrink-0 rounded-2xl border-2 border-nccu-gold object-cover object-top shadow-md"
+                        />
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-xl font-black text-nccu-navy">
+                            {drawnProfile.avatar.name}
                           </h3>
+                          <p className="mt-0.5 text-xs font-bold text-nccu-burgundy">
+                            {drawnProfile.avatar.nccuBackground}
+                          </p>
+                          <p className="mt-2 font-serif text-xs italic leading-relaxed text-nccu-ink-muted">
+                            「{drawnProfile.avatar.quote}」
+                          </p>
                         </div>
-                        <p className="mt-1.5 text-xs font-medium text-nccu-burgundy">
-                          {trait.tagline}
-                        </p>
-                        <p className="mt-2 text-xs leading-relaxed text-nccu-ink-muted">
-                          {trait.description}
-                        </p>
                       </div>
-                      <div className="mt-3 rounded-lg bg-nccu-paper px-2.5 py-1.5 text-[11px] font-bold text-nccu-navy">
-                        ✦ {trait.effectSummary}
-                      </div>
-                    </motion.div>
-                  ))}
+                    </div>
+
+                    <div className="mt-4 rounded-xl bg-nccu-paper px-3 py-2 text-[11px] text-nccu-ink-muted">
+                      下方可自由點選切換你最喜歡的政大代表頭像（包含創校首任校長蔣中正！）
+                    </div>
+                  </motion.div>
                 </div>
 
-                {/* 知名政大校友頭像選擇列 */}
+                {/* 13 位知名政大校友頭像選擇列 */}
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.38 }}
+                  transition={{ delay: 0.3 }}
                   className="rounded-2xl border border-nccu-navy/12 bg-white/85 p-4"
                 >
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="text-xs font-bold text-nccu-navy">
-                        代表你的政大知名校友／創校傳奇大頭貼（共 {NCCU_ALUMNI_AVATARS.length} 位可自由切換）
-                      </span>
-                      <p className="text-[11px] text-nccu-ink-muted">
-                        目前頭像：
-                        <strong className="text-nccu-burgundy">
-                          {drawnProfile.avatar.name}
-                        </strong>
-                        （{drawnProfile.avatar.nccuBackground}）— 「
-                        {drawnProfile.avatar.quote}」
-                      </p>
-                    </div>
+                  <div className="mb-2 text-xs font-bold text-nccu-navy">
+                    自由切換代表頭像（共 {NCCU_ALUMNI_AVATARS.length} 位政大知名人物）
                   </div>
-                  <div className="grid max-h-40 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  <div className="grid max-h-36 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                     {NCCU_ALUMNI_AVATARS.map((alumni) => {
                       const active = drawnProfile.avatar.id === alumni.id;
                       return (
@@ -412,7 +393,7 @@ export function IntroDrawScreen({
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.45 }}
+                  transition={{ delay: 0.38 }}
                   className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-nccu-navy/15 bg-nccu-paper-warm/80 px-5 py-4 sm:flex-row"
                 >
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:justify-start">
@@ -459,7 +440,7 @@ export function IntroDrawScreen({
                     }
                     className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-nccu-navy px-6 py-3 text-sm font-bold tracking-wider text-white shadow-md transition hover:-translate-y-0.5 hover:bg-nccu-navy-soft hover:shadow-lg"
                   >
-                    帶著手牌・正式入學
+                    正式入學政大
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </motion.div>
@@ -470,7 +451,7 @@ export function IntroDrawScreen({
       </motion.div>
 
       <p className="mt-5 text-xs text-nccu-ink-muted">
-        v2.0 政大深度版・依實際人數加權抽籤、26 個政大在地事件、雙主修延畢系統與知名校友頭像
+        政大校碑主背景・114 學年真實雙輔通過率・戀愛學分・30 個政大事件・Google Gemini AI 裁判
       </p>
     </div>
   );

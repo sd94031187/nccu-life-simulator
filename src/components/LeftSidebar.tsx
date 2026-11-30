@@ -135,45 +135,6 @@ export function LeftSidebar({
             </div>
           </div>
         )}
-
-        {/* 先天政大特質標籤 */}
-        <div className="mt-4 border-t border-nccu-navy/10 pt-3">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-bold tracking-wider text-nccu-navy">
-              先天政大特質
-            </span>
-            <span className="text-[10px] text-nccu-ink-muted">已啟用加成</span>
-          </div>
-          <div className="space-y-2">
-            {profile.traits.map((trait) => (
-              <div
-                key={trait.id}
-                className="rounded-xl border border-nccu-gold/45 bg-white/80 px-2.5 py-2 shadow-sm"
-              >
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-nccu-navy">
-                    <span>{trait.icon}</span>
-                    {trait.name}
-                  </span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-black ${
-                      trait.rarity === "SSR"
-                        ? "bg-amber-400/25 text-amber-800"
-                        : trait.rarity === "SR"
-                          ? "bg-nccu-burgundy/15 text-nccu-burgundy"
-                          : "bg-nccu-navy/10 text-nccu-navy"
-                    }`}
-                  >
-                    {trait.rarity}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-nccu-ink-muted">
-                  {trait.tagline}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* 五大核心生存量表 */}

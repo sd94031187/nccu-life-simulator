@@ -98,19 +98,6 @@ export interface LoveProfile {
   brokeZhinanCurse?: boolean;
 }
 
-export type Rarity = "SSR" | "SR" | "R";
-
-export interface Trait {
-  id: string;
-  name: string;
-  icon: string;
-  rarity: Rarity;
-  tagline: string;
-  description: string;
-  initialBonus: StatDelta;
-  effectSummary: string;
-}
-
 export type EventCategory =
   | "校園日常"
   | "課業地獄"
@@ -208,7 +195,6 @@ export interface PlayerProfile {
   department: string;
   departmentEnrollment: number;
   drawProbabilityPercent: number;
-  traits: Trait[];
   avatar: AlumniAvatar;
   doubleMajor?: SecondaryDegree;
   minor?: SecondaryDegree;
@@ -260,7 +246,6 @@ export interface AIEventRequest {
     department: string;
     doubleMajor?: string;
     minor?: string;
-    traitNames: string[];
   };
   stats: PlayerStats;
   semesterIndex: number;
@@ -279,7 +264,6 @@ export interface AICustomActionRequest {
     name: string;
     collegeName: string;
     department: string;
-    traitNames: string[];
   };
   stats: PlayerStats;
   semesterLabel: string;

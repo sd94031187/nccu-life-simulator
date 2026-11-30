@@ -122,14 +122,6 @@ export function EndingModal({
                   {profile.minor ? ` ／ 輔系：${profile.minor.department}` : ""}
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {profile.traits.map((t) => (
-                    <span
-                      key={t.id}
-                      className="rounded-full bg-nccu-paper px-2 py-0.5 text-[10px] font-bold text-nccu-navy"
-                    >
-                      {t.icon} {t.name}
-                    </span>
-                  ))}
                   {profile.hasExchanged && (
                     <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800">
                       ✈️ 海外交換生

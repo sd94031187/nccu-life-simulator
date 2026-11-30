@@ -119,12 +119,7 @@ function applyDeltaToStats(current: PlayerStats, delta: StatDelta): PlayerStats 
 }
 
 export function computeInitialStats(profile: PlayerProfile): PlayerStats {
-  let stats: PlayerStats = { ...DEFAULT_BASE_STATS };
-  stats = applyDeltaToStats(stats, profile.college.initialBonus);
-  for (const trait of profile.traits) {
-    stats = applyDeltaToStats(stats, trait.initialBonus);
-  }
-  return stats;
+  return applyDeltaToStats({ ...DEFAULT_BASE_STATS }, profile.college.initialBonus);
 }
 
 export function useGameEngine() {
@@ -314,7 +309,7 @@ export function useGameEngine() {
         semesterLabel: ALL_SEMESTER_LABELS[0],
         phaseLabel: "入學報到",
         title: `錄取 ${newProfile.college.name}・${newProfile.department}（中籤率 ${newProfile.drawProbabilityPercent}%）`,
-        summary: `獲得政大天賦「${newProfile.traits.map((t) => t.name).join("」、「")}」，並由校友「${newProfile.avatar.name}」代表出征文山區！`,
+        summary: `由政大代表人物「${newProfile.avatar.name}」領銜出征文山區，正式展開大學生涯！`,
         delta: {},
         kind: "system",
       },
@@ -713,7 +708,6 @@ export function useGameEngine() {
           department: profile.department,
           doubleMajor: profile.doubleMajor?.department,
           minor: profile.minor?.department,
-          traitNames: profile.traits.map((t) => t.name),
         },
         stats,
         semesterIndex,
@@ -988,7 +982,6 @@ export function useGameEngine() {
           name: profile.name,
           collegeName: profile.college.name,
           department: profile.department,
-          traitNames: profile.traits.map((t) => t.name),
         },
         stats,
         semesterLabel,
