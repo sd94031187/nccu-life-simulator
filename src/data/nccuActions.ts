@@ -366,7 +366,7 @@ export function getActionsForProfile(profile: PlayerProfile): SemesterAction[] {
             apCost: 1,
             minSemester: 1,
             description:
-              "在景美溪河堤或醉夢溪畔向曖昧對象勇敢告白！成功將正式脫單進入「穩定交往中」，朝修滿政大戀愛學分邁進！",
+              "在景美溪河堤或醉夢溪畔向曖昧對象勇敢告白！成功將正式脫單進入「穩定交往中」；若失敗會直接收到好人卡、結束曖昧重回單身！",
             delta: { san: 8, social: 8, money: -500 },
             accent: "rose",
             flavorTexts: [

@@ -772,17 +772,19 @@ export function useGameEngine() {
             effectiveDelta = { san: 20, social: 10, money: -500 };
             flavorText = `🎉 告白成功（成功率 ${pct}%）！景美溪河堤晚風吹拂下，【${currLove.partner.department}・${currLove.partner.name}】笑著答應和你在一起！親密度升至 ${nextAff}（達 70 即正式修滿政大戀愛學分）！`;
           } else {
-            const nextAff = Math.min(68, currLove.affection + 8);
             nextProfile = {
               ...profile,
               love: {
                 ...currLove,
-                affection: nextAff,
+                status: "single",
+                partner: undefined,
+                affection: 0,
+                creditsEarned: false,
               },
             };
             setProfile(nextProfile);
-            effectiveDelta = { san: -8, social: 2, money: -400 };
-            flavorText = `🤡 告白失敗（成功率 ${pct}%）！${currLove.partner.name} 尷尬微笑回了一句「你人真的很好，但我們先當朋友吧🙂」……雖然心碎一地，親密度只微升至 ${nextAff}。`;
+            effectiveDelta = { san: -10, social: 2, money: -400 };
+            flavorText = `🤡 告白失敗（成功率 ${pct}%）！${currLove.partner.name} 尷尬微笑發給你一張好人卡，這段曖昧正式原地告吹、戀愛指數歸零，你光榮重回木柵單身行列……`;
             setClownRoast(pickClownRoast("confess_fail", currLove.partner.name));
           }
         } else if (currLove.status === "dating" && currLove.partner) {
