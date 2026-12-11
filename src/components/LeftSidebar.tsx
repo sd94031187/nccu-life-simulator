@@ -274,7 +274,7 @@ export function LeftSidebar({
                     ? `再升 ${Math.max(0, LOVE_CREDIT_AFFECTION_THRESHOLD - profile.love.affection)} 點修滿學分｜交往中每學期將偶發伴侶黏人要求！`
                     : `目前河堤告白成功率約 ${Math.round(
                         getConfessChance(profile.love.affection, stats.social) * 100
-                      )}%（可於右側發動告白）`}
+                      )}%（可於中間發動告白）`}
               </p>
             </div>
           </div>
@@ -286,11 +286,11 @@ export function LeftSidebar({
               </>
             ) : profile.love?.status === "broken" ? (
               <>
-                剛歷經分手洗禮……整理心情後仍可到右側重新「修戀愛學分」展開新戀情！
+                剛歷經分手洗禮……整理心情後仍可於中間重新「修戀愛學分」展開新戀情！
               </>
             ) : (
               <>
-                條件：先透過右側「💕 修戀愛學分」邂逅並告白脫單，將戀愛指數衝至{" "}
+                條件：先於中間點選「💕 修戀愛學分」邂逅並告白脫單，將戀愛指數衝至{" "}
                 <strong className="text-rose-700">70 以上</strong>即修滿！
                 <br />
                 交往後每學期會偶發伴侶要求（服從耗 1 AP／拒絕機率分手／出軌受當學期重罰）。

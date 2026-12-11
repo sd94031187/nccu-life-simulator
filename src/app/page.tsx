@@ -183,7 +183,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 中間主舞台：時間軸、故事事件卡片與自訂行動 */}
+        {/* 中間主舞台：時間軸、主要行動卡牌（可點在前、不可點在後）、伴侶要求與校園事件 */}
         <div className="lg:col-span-6">
           <CenterStage
             semesterIndex={game.semesterIndex}
@@ -191,6 +191,12 @@ export default function HomePage() {
             semesterLabel={game.semesterLabel}
             subPhase={game.subPhase}
             ap={game.ap}
+            maxAp={game.maxAp}
+            actions={game.availableActions}
+            hasExchanged={game.profile.hasExchanged}
+            loveScandalLocked={
+              game.profile.love?.scandalLockSemester === game.semesterIndex
+            }
             canApplySecondaryDegree={game.canApplySecondaryDegree}
             loveProfile={game.profile.love}
             activePartnerDemand={game.activePartnerDemand}
@@ -199,7 +205,7 @@ export default function HomePage() {
             actionFeedback={game.actionFeedback}
             isLoadingAI={game.isLoadingAI}
             geminiConnected={geminiConnected}
-            storyLog={game.storyLog}
+            onSelectAction={game.performSemesterAction}
             onOpenDoubleMajorModal={() => setShowDoubleMajorModal(true)}
             onResolvePartnerDemand={game.resolvePartnerDemand}
             onEnterMidtermEvent={() => game.enterEventPhase("event_midterm")}
@@ -209,22 +215,12 @@ export default function HomePage() {
           />
         </div>
 
-        {/* 右側邊欄：剩餘 AP (2點)、各系專屬行動卡牌與政大成就圖鑑 */}
+        {/* 右側邊欄（精簡資訊欄）：政大青春札記與政大成就徽章 */}
         <div className="lg:col-span-3">
           <div className="lg:sticky lg:top-20">
             <RightSidebar
-              ap={game.ap}
-              maxAp={game.maxAp}
-              semesterIndex={game.semesterIndex}
-              subPhase={game.subPhase}
-              actions={game.availableActions}
-              hasExchanged={game.profile.hasExchanged}
-              hasActivePartnerDemand={Boolean(game.activePartnerDemand)}
-              loveScandalLocked={
-                game.profile.love?.scandalLockSemester === game.semesterIndex
-              }
+              storyLog={game.storyLog}
               unlockedAchievementIds={game.unlockedAchievementIds}
-              onSelectAction={game.performSemesterAction}
             />
           </div>
         </div>
