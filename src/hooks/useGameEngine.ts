@@ -8,6 +8,7 @@ import {
   drawSecondaryDepartmentAndPassRate,
 } from "@/data/nccuColleges";
 import {
+  ClownRoastData,
   drawPartnerDemand,
   drawRandomLovePartner,
   getConfessChance,
@@ -15,6 +16,7 @@ import {
   getRefusalBreakupChance,
   INITIAL_LOVE_PROFILE,
   LOVE_CREDIT_AFFECTION_THRESHOLD,
+  pickClownRoast,
 } from "@/data/nccuLove";
 import {
   evaluateCustomAction,
@@ -143,6 +145,9 @@ export function useGameEngine() {
   const [activePartnerDemand, setActivePartnerDemand] = useState<PartnerDemand | null>(null);
   const [lastDemandId, setLastDemandId] = useState<string | undefined>(undefined);
   const [hadPartnerDemandOnce, setHadPartnerDemandOnce] = useState<boolean>(false);
+
+  // 告白失敗或分手時跳出的「🤡 小丑嘲諷彈窗」
+  const [clownRoast, setClownRoast] = useState<ClownRoastData | null>(null);
 
   // 事件與回饋狀態
   const [currentEvent, setCurrentEvent] = useState<GameEvent | null>(null);
@@ -303,6 +308,7 @@ export function useGameEngine() {
     setActivePartnerDemand(null);
     setLastDemandId(undefined);
     setHadPartnerDemandOnce(false);
+    setClownRoast(null);
     setCurrentEvent(null);
     setEventOutcome(null);
     setActionFeedback(null);
@@ -564,6 +570,7 @@ export function useGameEngine() {
           specialNotice = `💔 戀愛指數暴跌後觸發分手（當時分手率 ${Math.round(
             breakupChance * 100
           )}%），戀愛學分歸零！不過你也保住了本學期完整 ${nextAp} 點 AP。`;
+          setClownRoast(pickClownRoast("breakup_refuse", partnerName));
         } else {
           delta = { san: -6 };
           nextProfile = {
@@ -607,6 +614,7 @@ export function useGameEngine() {
         feedbackText = `${demand.cheatOutcome} 當晚截圖就被前任匿名貼上政大交流版與 Dcard 政大版，全校瘋狂吃瓜轉發！你被迫花整週寫道歉聲明、請朋友封口、根本無心上課，迎來最慘痛的當學期社死懲罰！`;
         specialNotice =
           "🚨 當學期出軌重罰生效：社交 -30、精神狀態 -26、荷包 -NT$3,000、GPA -0.18、強制扣除 1 點 AP 公關滅火，且本學期禁修戀愛學分！";
+        setClownRoast(pickClownRoast("breakup_cheat", partnerName));
       }
 
       const nextStats = applyDeltaToStats(stats, delta);
@@ -764,7 +772,7 @@ export function useGameEngine() {
             effectiveDelta = { san: 20, social: 10, money: -500 };
             flavorText = `🎉 告白成功（成功率 ${pct}%）！景美溪河堤晚風吹拂下，【${currLove.partner.department}・${currLove.partner.name}】笑著答應和你在一起！親密度升至 ${nextAff}（達 70 即正式修滿政大戀愛學分）！`;
           } else {
-            const nextAff = Math.min(68, currLove.affection + 10);
+            const nextAff = Math.min(68, currLove.affection + 8);
             nextProfile = {
               ...profile,
               love: {
@@ -773,8 +781,9 @@ export function useGameEngine() {
               },
             };
             setProfile(nextProfile);
-            effectiveDelta = { san: -4, social: 4, money: -400 };
-            flavorText = `你鼓起勇氣試探心意（成功率 ${pct}%），${currLove.partner.name} 臉紅著說「我們再多相處一陣子好嗎？」雖然還沒正式交往，但親密度升至 ${nextAff}，下次告白更穩了！`;
+            effectiveDelta = { san: -8, social: 2, money: -400 };
+            flavorText = `🤡 告白失敗（成功率 ${pct}%）！${currLove.partner.name} 尷尬微笑回了一句「你人真的很好，但我們先當朋友吧🙂」……雖然心碎一地，親密度只微升至 ${nextAff}。`;
+            setClownRoast(pickClownRoast("confess_fail", currLove.partner.name));
           }
         } else if (currLove.status === "dating" && currLove.partner) {
           const nextAff = Math.min(100, currLove.affection + 24);
@@ -997,23 +1006,15 @@ export function useGameEngine() {
             };
             outcomeText += ` 💕 邂逅【${partner.department}・${partner.name}】並迅速進入高甜曖昧期（親密度 44）！`;
           } else if (currLove.status === "crush") {
-            const nextAff = Math.min(100, currLove.affection + 20);
-            const upgradedToDating = nextAff >= 55;
-            const earned =
-              upgradedToDating && nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+            const nextAff = Math.min(85, currLove.affection + 12);
             nextProfile = {
               ...profile,
               love: {
                 ...currLove,
-                status: upgradedToDating ? "dating" : "crush",
                 affection: nextAff,
-                creditsEarned: earned,
               },
             };
-            if (earned) extraIds.push("ach-love-credits");
-            outcomeText += upgradedToDating
-              ? ` 🎉 感情升溫到最高點，你與 ${currLove.partner?.name} 正式脫單交往（親密度 ${nextAff}）！`
-              : ` 💕 與 ${currLove.partner?.name} 的親密度提升至 ${nextAff}！`;
+            outcomeText += ` 💕 與 ${currLove.partner?.name} 曖昧升溫（戀愛指數升至 ${nextAff}），之後可以挑戰河堤告白！`;
           } else {
             const nextAff = Math.min(100, currLove.affection + 20);
             const earned = nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
@@ -1079,6 +1080,7 @@ export function useGameEngine() {
                 san: (effectiveDelta.san ?? 0) - 24,
               };
               outcomeText += ` 💔【指南宮魔咒應驗！】因感情根基尚淺（親密度未滿 75），下山後你與 ${currLove.partner.name} 竟爆發爭執和平分手，戀愛學分被迫停修……`;
+              setClownRoast(pickClownRoast("breakup_zhinan", currLove.partner.name));
             } else {
               const nextAff = Math.min(100, currLove.affection + 8);
               nextProfile = {
@@ -1414,7 +1416,10 @@ export function useGameEngine() {
     setActivePartnerDemand(null);
     setLastDemandId(undefined);
     setHadPartnerDemandOnce(false);
+    setClownRoast(null);
   }, []);
+
+  const dismissClownRoast = useCallback(() => setClownRoast(null), []);
 
   return {
     phase,
@@ -1430,6 +1435,7 @@ export function useGameEngine() {
     canApplySecondaryDegree,
     isSpringSemester,
     activePartnerDemand,
+    clownRoast,
     currentEvent,
     eventOutcome,
     actionFeedback,
@@ -1443,6 +1449,7 @@ export function useGameEngine() {
     changeAvatar,
     applyForSecondaryDegree,
     resolvePartnerDemand,
+    dismissClownRoast,
     performSemesterAction,
     enterEventPhase,
     chooseEventOption,

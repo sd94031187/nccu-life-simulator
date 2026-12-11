@@ -234,25 +234,90 @@ export function drawPartnerDemand(excludeId?: string): PartnerDemand {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-/** 依社交人脈計算「邂逅心儀對象」的成功率 */
+/** 依社交人脈計算「邂逅心儀對象」的成功率（調低門檻，不再輕易脫單！） */
 export function getEncounterChance(social: number): number {
-  if (social >= 75) return 0.9;
-  if (social >= 55) return 0.72;
-  if (social >= 40) return 0.52;
-  return 0.3;
+  if (social >= 85) return 0.55;
+  if (social >= 70) return 0.4;
+  if (social >= 50) return 0.25;
+  return 0.12;
 }
 
-/** 依戀愛指數與社交人脈計算「河堤告白」成功率 */
+/** 依戀愛指數與社交人脈計算「河堤告白」成功率（高難度！極易觸發小丑嘲諷） */
 export function getConfessChance(affection: number, social: number): number {
-  const base = 0.45 + affection * 0.006 + Math.max(0, social - 40) * 0.005;
-  return Math.max(0.35, Math.min(0.95, base));
+  const base = 0.08 + affection * 0.0045 + Math.max(0, social - 50) * 0.0035;
+  return Math.max(0.12, Math.min(0.62, base));
 }
 
 /**
  * 不服從另一半要求、扣除 22 點戀愛指數後，計算當場觸發分手的機率
  */
 export function getRefusalBreakupChance(remainingAffection: number): number {
-  if (remainingAffection <= 15) return 0.75;
-  if (remainingAffection <= 40) return 0.45;
-  return 0.22;
+  if (remainingAffection <= 15) return 0.8;
+  if (remainingAffection <= 40) return 0.55;
+  return 0.3;
+}
+
+export type ClownRoastReason =
+  | "confess_fail"
+  | "breakup_refuse"
+  | "breakup_zhinan"
+  | "breakup_cheat";
+
+export interface ClownRoastData {
+  reason: ClownRoastReason;
+  badge: string;
+  headline: string;
+  roastBody: string;
+  savageQuote: string;
+}
+
+/** 告白失敗或分手時跳出的政大限定小丑嘲諷文案 */
+export function pickClownRoast(
+  reason: ClownRoastReason,
+  partnerName = "對方"
+): ClownRoastData {
+  const pools: Record<ClownRoastReason, Omit<ClownRoastData, "reason">[]> = {
+    confess_fail: [
+      {
+        badge: "🤡 小丑竟是我自己・好人卡到手",
+        headline: "告白失敗！你只是政大高級工具人！",
+        roastBody: `${partnerName} 露出尷尬又不失禮貌的微笑回你：「你真的是個很好的人，但我現在想先專心拚雙主修耶🙂」恭喜獲得文山區限定小丑證乙張！`,
+        savageQuote: "「景美溪的晚風好冷，比不上被發好人卡的心冷。」",
+      },
+      {
+        badge: "🤡 河堤大型社死現場",
+        headline: "笑死！人家根本只把你當免費達賢讀書伴！",
+        roastBody: `你鼓起畢生勇氣向 ${partnerName} 告白，對方沉默五秒後說：「蛤？我以為我們只是純友誼的修課戰友欸……」全木柵的青蛙都在為你的勇氣鼓掌！`,
+        savageQuote: "「沒關係啦，至少你還省下了未來半年的約會飯錢🤡」",
+      },
+    ],
+    breakup_refuse: [
+      {
+        badge: "🤡 慘遭分手・重回木柵單身狗",
+        headline: "分手快樂！戀愛學分直接被死當！",
+        roastBody: `因為你不服從 ${partnerName} 的要求，這段感情正式原地爆炸！以後文山區連下三十天暴雨，沒有人幫你撐傘，只剩麥側的孤單身影陪你當小丑！`,
+        savageQuote: "「原本以為保住了 AP，結果把另一半也一起省掉了🤡」",
+      },
+    ],
+    breakup_zhinan: [
+      {
+        badge: "🤡 呂洞賓精準打擊・魔咒生效",
+        headline: "誰叫你親密度不夠還敢去指南宮！",
+        roastBody: `政大傳說從不騙人！你跟 ${partnerName} 下山後當場翻臉分手，呂洞賓在山頂微笑看著你戴上這頂閃亮亮的小丑帽！`,
+        savageQuote: "「不信政大都市傳說的下場，就是獨自領一張小丑證🤡」",
+      },
+    ],
+    breakup_cheat: [
+      {
+        badge: "🤡 交流版頭條・全校公開處刑",
+        headline: "想當海王結果變全政大最大隻的小丑！",
+        roastBody: `你受不了 ${partnerName} 而選擇直接出軌，結果三小時內截圖就洗版政大交流版與 Dcard！人財兩空、GPA 暴跌還全校社死，年度政大小丑王非你莫屬！`,
+        savageQuote: "「GTA 主角有通緝星數，你在政大只有交流版炎上點讚數🤡」",
+      },
+    ],
+  };
+
+  const list = pools[reason];
+  const picked = list[Math.floor(Math.random() * list.length)];
+  return { reason, ...picked };
 }

@@ -10,6 +10,7 @@ import {
   CampusBgTheme,
 } from "@/components/CampusBackdrop";
 import { CenterStage } from "@/components/CenterStage";
+import { ClownRoastModal } from "@/components/ClownRoastModal";
 import { DoubleMajorModal } from "@/components/DoubleMajorModal";
 import { EndingModal } from "@/components/EndingModal";
 import { FloatingDeltaOverlay } from "@/components/FloatingDeltaOverlay";
@@ -49,6 +50,12 @@ export default function HomePage() {
 
       {/* 全站常駐《政大校歌》背景音樂播放器（抽卡 → 上學 → 畢業全程不中斷！） */}
       <BgmPlayer />
+
+      {/* 告白失敗或分手時跳出的「🤡 小丑嘲諷彈窗」 */}
+      <ClownRoastModal
+        roast={game.clownRoast}
+        onDismiss={game.dismissClownRoast}
+      />
 
       {game.phase === "intro" || !game.profile ? (
         <IntroDrawScreen
