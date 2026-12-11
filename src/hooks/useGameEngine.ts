@@ -8,9 +8,11 @@ import {
   drawSecondaryDepartmentAndPassRate,
 } from "@/data/nccuColleges";
 import {
+  drawPartnerDemand,
   drawRandomLovePartner,
   getConfessChance,
   getEncounterChance,
+  getRefusalBreakupChance,
   INITIAL_LOVE_PROFILE,
   LOVE_CREDIT_AFFECTION_THRESHOLD,
 } from "@/data/nccuLove";
@@ -29,6 +31,7 @@ import {
   GameEvent,
   GameEventChoice,
   GamePhase,
+  PartnerDemand,
   PlayerProfile,
   PlayerStats,
   SecondaryDegree,
@@ -135,6 +138,11 @@ export function useGameEngine() {
 
   // 下學期雙主修 / 輔系申請紀錄（每個下學期限申請一次）
   const [appliedSecondarySemester, setAppliedSecondarySemester] = useState<number | null>(null);
+
+  // 穩定交往中：每學期偶發的「另一半黏人要求」事件
+  const [activePartnerDemand, setActivePartnerDemand] = useState<PartnerDemand | null>(null);
+  const [lastDemandId, setLastDemandId] = useState<string | undefined>(undefined);
+  const [hadPartnerDemandOnce, setHadPartnerDemandOnce] = useState<boolean>(false);
 
   // 事件與回饋狀態
   const [currentEvent, setCurrentEvent] = useState<GameEvent | null>(null);
@@ -292,6 +300,9 @@ export function useGameEngine() {
     setSubPhase("planning");
     setAp(AP_PER_SEMESTER);
     setAppliedSecondarySemester(null);
+    setActivePartnerDemand(null);
+    setLastDemandId(undefined);
+    setHadPartnerDemandOnce(false);
     setCurrentEvent(null);
     setEventOutcome(null);
     setActionFeedback(null);
@@ -489,13 +500,213 @@ export function useGameEngine() {
     ]
   );
 
+  /** 處理每學期偶發的「另一半黏人要求」（服從耗 1 AP / 不服從扣戀愛指數＋機率分手 / 直接出軌吃當學期重罰） */
+  const resolvePartnerDemand = useCallback(
+    async (decision: "comply" | "refuse" | "cheat") => {
+      if (!profile || !activePartnerDemand || phase !== "playing" || isLoadingAI) {
+        return;
+      }
+
+      const currLove = profile.love ?? { ...INITIAL_LOVE_PROFILE };
+      const partnerName = currLove.partner?.name ?? "另一半";
+      const demand = activePartnerDemand;
+      let nextProfile = profile;
+      let nextAp = ap;
+      let delta: StatDelta = {};
+      let feedbackTitle = "";
+      let feedbackIcon = "💕";
+      let feedbackText = "";
+      let specialNotice: string | undefined;
+      const extraAchIds: string[] = [];
+
+      if (decision === "comply") {
+        // 乖乖服從：消耗 1 點 AP，荷包／精神依事件扣減，但戀愛指數 +18
+        nextAp = Math.max(0, ap - 1);
+        delta = { ...demand.complyDelta };
+        const nextAff = Math.min(100, currLove.affection + 18);
+        const earned =
+          currLove.creditsEarned || nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD;
+        nextProfile = {
+          ...profile,
+          love: {
+            ...currLove,
+            affection: nextAff,
+            creditsEarned: earned,
+          },
+        };
+        if (earned) extraAchIds.push("ach-love-credits");
+        feedbackTitle = `服從 ${partnerName} 的要求（-1 AP）`;
+        feedbackIcon = "💖";
+        feedbackText = demand.complyOutcome;
+        specialNotice = earned
+          ? `💕 戀愛指數升至 ${nextAff} / 100（已修滿政大戀愛學分！），本學期剩餘 ${nextAp} 點 AP。`
+          : `💕 戀愛指數 +18（目前 ${nextAff} / 100），但已消耗本學期 1 點行動點數（剩餘 ${nextAp} AP）。`;
+      } else if (decision === "refuse") {
+        // 不服從：不耗 AP，但戀愛指數 -22，依剩餘戀愛指數機率觸發直接分手
+        const nextAff = Math.max(0, currLove.affection - 22);
+        const breakupChance = getRefusalBreakupChance(nextAff);
+        const didBreakup = Math.random() < breakupChance;
+
+        if (didBreakup) {
+          delta = { san: -15 };
+          nextProfile = {
+            ...profile,
+            love: {
+              ...currLove,
+              status: "broken",
+              affection: 0,
+              creditsEarned: false,
+            },
+          };
+          feedbackTitle = `拒絕 ${partnerName} → 慘遭分手！`;
+          feedbackIcon = "💔";
+          feedbackText = demand.refuseBreakupOutcome;
+          specialNotice = `💔 戀愛指數暴跌後觸發分手（當時分手率 ${Math.round(
+            breakupChance * 100
+          )}%），戀愛學分歸零！不過你也保住了本學期完整 ${nextAp} 點 AP。`;
+        } else {
+          delta = { san: -6 };
+          nextProfile = {
+            ...profile,
+            love: {
+              ...currLove,
+              affection: nextAff,
+              creditsEarned: nextAff >= LOVE_CREDIT_AFFECTION_THRESHOLD,
+            },
+          };
+          feedbackTitle = `拒絕 ${partnerName} → 冷戰扣戀愛指數`;
+          feedbackIcon = "😤";
+          feedbackText = demand.refuseStayOutcome;
+          specialNotice = `⚠️ 戀愛指數 -22（目前剩 ${nextAff} / 100），驚險沒分手！但下一次再敷衍分手機率將高達 ${Math.round(
+            getRefusalBreakupChance(Math.max(0, nextAff - 22)) * 100
+          )}%！`;
+        }
+      } else {
+        // 直接出軌：當學期超嚴重懲罰（政大交流版＆Dcard 全校炎上社死！）
+        nextAp = Math.max(0, ap - 1);
+        delta = {
+          social: -30,
+          san: -26,
+          money: -3000,
+          gpa: -0.18,
+        };
+        nextProfile = {
+          ...profile,
+          love: {
+            ...currLove,
+            status: "broken",
+            affection: 0,
+            creditsEarned: false,
+            hasCheated: true,
+            scandalLockSemester: semesterIndex,
+          },
+        };
+        extraAchIds.push("ach-cheating-scandal");
+        feedbackTitle = `直接出軌 → 政大交流版全校炎上重罰！`;
+        feedbackIcon = "🔥";
+        feedbackText = `${demand.cheatOutcome} 當晚截圖就被前任匿名貼上政大交流版與 Dcard 政大版，全校瘋狂吃瓜轉發！你被迫花整週寫道歉聲明、請朋友封口、根本無心上課，迎來最慘痛的當學期社死懲罰！`;
+        specialNotice =
+          "🚨 當學期出軌重罰生效：社交 -30、精神狀態 -26、荷包 -NT$3,000、GPA -0.18、強制扣除 1 點 AP 公關滅火，且本學期禁修戀愛學分！";
+      }
+
+      const nextStats = applyDeltaToStats(stats, delta);
+      const nextLowLiver = hadLowLiver || (nextStats.liver > 0 && nextStats.liver < 20);
+
+      setProfile(nextProfile);
+      setStats(nextStats);
+      setAp(nextAp);
+      setHadLowLiver(nextLowLiver);
+      setActivePartnerDemand(null);
+      setActionFeedback({
+        actionName: feedbackTitle,
+        icon: feedbackIcon,
+        text: feedbackText,
+        delta,
+        delayNotice: specialNotice,
+      });
+
+      triggerFloatingDeltas(delta);
+
+      setStoryLog((prev) => [
+        {
+          id: `demand-${Date.now()}`,
+          semesterIndex,
+          semesterLabel,
+          phaseLabel: "伴侶偶發要求",
+          title: `${feedbackIcon} ${demand.title} → ${feedbackTitle}`,
+          summary: `${feedbackText} ${specialNotice ?? ""}`,
+          delta,
+          kind: "event",
+        },
+        ...prev,
+      ]);
+
+      const mergedAchievements = unlockAchievements(
+        nextStats,
+        actionCounters,
+        unlockedAchievementIds,
+        extraAchIds,
+        nextLowLiver
+      );
+
+      if (nextStats.liver <= 0) {
+        await triggerEnding(
+          "early_liver",
+          nextStats,
+          nextProfile,
+          semesterIndex,
+          maxSemesters,
+          mergedAchievements,
+          actionCounters
+        );
+        return;
+      }
+
+      if (nextStats.san <= 0) {
+        await triggerEnding(
+          "early_san",
+          nextStats,
+          nextProfile,
+          semesterIndex,
+          maxSemesters,
+          mergedAchievements,
+          actionCounters
+        );
+      }
+    },
+    [
+      actionCounters,
+      activePartnerDemand,
+      ap,
+      hadLowLiver,
+      isLoadingAI,
+      maxSemesters,
+      phase,
+      profile,
+      semesterIndex,
+      semesterLabel,
+      stats,
+      triggerEnding,
+      triggerFloatingDeltas,
+      unlockAchievements,
+      unlockedAchievementIds,
+    ]
+  );
+
   /** 執行右側邊欄的學期主動行動（每學期 2 點 AP） */
   const performSemesterAction = useCallback(
     async (action: SemesterAction) => {
       if (!profile || phase !== "playing" || subPhase !== "planning") return;
+      if (activePartnerDemand) return;
       if (ap < action.apCost || isLoadingAI) return;
       if (semesterIndex < action.minSemester) return;
       if (action.oncePerLife && action.id === "study-exchange" && profile.hasExchanged) {
+        return;
+      }
+      if (
+        action.id === "love-credit" &&
+        profile.love?.scandalLockSemester === semesterIndex
+      ) {
         return;
       }
 
@@ -675,6 +886,7 @@ export function useGameEngine() {
     },
     [
       actionCounters,
+      activePartnerDemand,
       ap,
       hadLowLiver,
       isLoadingAI,
@@ -1136,6 +1348,21 @@ export function useGameEngine() {
       setStats(nextStats);
       triggerFloatingDeltas(vacationBonus);
 
+      // 若處於「穩定交往中」，新學期偶發「另一半黏人要求」（初次交往 100% 必觸發，後續每學期 85% 機率偶發）
+      if (profile.love?.status === "dating" && profile.love.partner) {
+        const triggerChance = hadPartnerDemandOnce ? 0.85 : 1.0;
+        if (Math.random() < triggerChance) {
+          const nextDemand = drawPartnerDemand(lastDemandId);
+          setActivePartnerDemand(nextDemand);
+          setLastDemandId(nextDemand.id);
+          setHadPartnerDemandOnce(true);
+        } else {
+          setActivePartnerDemand(null);
+        }
+      } else {
+        setActivePartnerDemand(null);
+      }
+
       const nextLabel = ALL_SEMESTER_LABELS[nextSem - 1] ?? `第 ${nextSem} 學期`;
       setStoryLog((prev) => [
         {
@@ -1160,7 +1387,9 @@ export function useGameEngine() {
     actionCounters,
     enterEventPhase,
     hadLowLiver,
+    hadPartnerDemandOnce,
     isLoadingAI,
+    lastDemandId,
     maxSemesters,
     profile,
     semesterIndex,
@@ -1182,6 +1411,9 @@ export function useGameEngine() {
     setFloatingDeltas([]);
     setMaxSemesters(BASE_SEMESTERS);
     setAppliedSecondarySemester(null);
+    setActivePartnerDemand(null);
+    setLastDemandId(undefined);
+    setHadPartnerDemandOnce(false);
   }, []);
 
   return {
@@ -1197,6 +1429,7 @@ export function useGameEngine() {
     availableActions,
     canApplySecondaryDegree,
     isSpringSemester,
+    activePartnerDemand,
     currentEvent,
     eventOutcome,
     actionFeedback,
@@ -1209,6 +1442,7 @@ export function useGameEngine() {
     startNewLife,
     changeAvatar,
     applyForSecondaryDegree,
+    resolvePartnerDemand,
     performSemesterAction,
     enterEventPhase,
     chooseEventOption,

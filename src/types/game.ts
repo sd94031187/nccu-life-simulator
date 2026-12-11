@@ -90,12 +90,35 @@ export interface LovePartner {
 export interface LoveProfile {
   status: LoveStatus;
   partner?: LovePartner;
-  /** 戀愛親密度 (0 - 100)，穩定交往且達 70 以上即正式「修滿政大戀愛學分」 */
+  /** 戀愛指數 / 親密度 (0 - 100)，穩定交往且達 70 以上即正式「修滿政大戀愛學分」 */
   affection: number;
   /** 是否已修滿政大戀愛學分 */
   creditsEarned: boolean;
   /** 是否曾與另一半攜手打破指南宮分手魔咒 */
   brokeZhinanCurse?: boolean;
+  /** 是否曾經出軌引發全校炎上 */
+  hasCheated?: boolean;
+  /** 當學期是否正處於出軌炎上懲罰期（禁止本學期再修戀愛學分） */
+  scandalLockSemester?: number | null;
+}
+
+export interface PartnerDemand {
+  id: string;
+  title: string;
+  location: string;
+  /** 伴侶的煩人黏人台詞 */
+  demandText: string;
+  /** 服從要求的說明 */
+  complyLabel: string;
+  /** 服從後的數值變化（固定再扣 1 點 AP） */
+  complyDelta: StatDelta;
+  complyOutcome: string;
+  /** 拒絕要求的文案 */
+  refuseLabel: string;
+  refuseStayOutcome: string;
+  refuseBreakupOutcome: string;
+  /** 直接出軌的台詞與重罰劇情 */
+  cheatOutcome: string;
 }
 
 export type EventCategory =

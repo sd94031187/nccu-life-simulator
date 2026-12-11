@@ -7,13 +7,17 @@ import {
   Calendar,
   Compass,
   Feather,
+  Flame,
   GraduationCap,
+  Heart,
+  HeartCrack,
   MapPin,
   ScrollText,
   Send,
   Sparkles,
 } from "lucide-react";
 import { formatDeltaValue } from "@/components/FloatingDeltaOverlay";
+import { getRefusalBreakupChance } from "@/data/nccuLove";
 import {
   ActionFeedbackView,
   ALL_SEMESTER_LABELS,
@@ -22,6 +26,8 @@ import {
 import {
   GameEvent,
   GameEventChoice,
+  LoveProfile,
+  PartnerDemand,
   SemesterSubPhase,
   StatDelta,
   StatKey,
@@ -35,6 +41,8 @@ interface CenterStageProps {
   subPhase: SemesterSubPhase;
   ap: number;
   canApplySecondaryDegree: boolean;
+  loveProfile: LoveProfile;
+  activePartnerDemand: PartnerDemand | null;
   currentEvent: GameEvent | null;
   eventOutcome: EventOutcomeView | null;
   actionFeedback: ActionFeedbackView | null;
@@ -42,6 +50,7 @@ interface CenterStageProps {
   geminiConnected: boolean;
   storyLog: StoryLogEntry[];
   onOpenDoubleMajorModal: () => void;
+  onResolvePartnerDemand: (decision: "comply" | "refuse" | "cheat") => void;
   onEnterMidtermEvent: () => void;
   onChooseOption: (choice: GameEventChoice) => void;
   onSubmitCustomAction: (input: string) => void;
@@ -92,6 +101,8 @@ export function CenterStage({
   subPhase,
   ap,
   canApplySecondaryDegree,
+  loveProfile,
+  activePartnerDemand,
   currentEvent,
   eventOutcome,
   actionFeedback,
@@ -99,6 +110,7 @@ export function CenterStage({
   geminiConnected,
   storyLog,
   onOpenDoubleMajorModal,
+  onResolvePartnerDemand,
   onEnterMidtermEvent,
   onChooseOption,
   onSubmitCustomAction,
@@ -296,52 +308,180 @@ export function CenterStage({
                   </motion.div>
                 )}
 
-                {/* 剛剛執行完行動的輕小說即時回饋 */}
-                <AnimatePresence mode="wait">
-                  {actionFeedback ? (
-                    <motion.div
-                      key={`${actionFeedback.actionName}-${actionFeedback.text}`}
-                      initial={{ opacity: 0, scale: 0.97, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="mt-4 rounded-2xl border border-nccu-gold/55 bg-white/90 p-4 shadow-sm"
-                    >
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 font-serif text-base font-black text-nccu-navy">
-                          <span className="text-xl">{actionFeedback.icon}</span>
-                          執行：{actionFeedback.actionName}
-                        </span>
-                        <span className="rounded-full bg-nccu-paper-warm px-2.5 py-0.5 text-[11px] font-bold text-nccu-navy">
-                          行程已記錄
-                        </span>
-                      </div>
-                      <p className="font-serif text-sm leading-relaxed text-nccu-ink">
-                        「{actionFeedback.text}」
-                      </p>
-                      {actionFeedback.delayNotice && (
-                        <p className="mt-2 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-800">
-                          {actionFeedback.delayNotice}
-                        </p>
-                      )}
-                      <div className="mt-3">
-                        <DeltaChips delta={actionFeedback.delta} />
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <div className="mt-4 rounded-2xl border border-dashed border-nccu-navy/20 bg-nccu-paper/70 p-5 text-center">
-                      <p className="font-serif text-sm text-nccu-ink-muted">
-                        🌧️ 窗外又下起文山區特有的細雨。
-                        <br />
-                        從右側挑選 2 張本學期行動卡牌，大二將開放海外交換，大三將解鎖科系專屬實習與深造／國考！
-                      </p>
+                {/* 💢 穩定交往中：每學期偶發「另一半突發黏人要求」修羅場卡片 */}
+                {activePartnerDemand ? (
+                  <motion.div
+                    key={activePartnerDemand.id}
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    className="mt-4 rounded-2xl border-2 border-rose-500/80 bg-gradient-to-br from-rose-50/95 via-white to-amber-50/80 p-5 shadow-lg"
+                  >
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-0.5 text-[11px] font-black tracking-wider text-white shadow-sm">
+                        <Heart className="h-3 w-3 fill-white" />
+                        💢 另一半突發要求（請先處理！）
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-nccu-navy/10 px-2.5 py-0.5 text-[11px] font-bold text-nccu-navy">
+                        <MapPin className="h-3 w-3 text-rose-600" />
+                        {activePartnerDemand.location}
+                      </span>
                     </div>
-                  )}
-                </AnimatePresence>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-serif text-xl font-black text-nccu-navy">
+                        {activePartnerDemand.title}
+                      </h4>
+                      <span className="rounded-lg bg-rose-100 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-700">
+                        {loveProfile.partner?.emoji} {loveProfile.partner?.name}・目前戀愛指數 {loveProfile.affection}/100
+                      </span>
+                    </div>
+
+                    <div className="mt-3 rounded-xl border-l-4 border-rose-500 bg-white/90 px-4 py-3 font-serif text-sm leading-7 text-nccu-ink shadow-inner">
+                      {activePartnerDemand.demandText}
+                    </div>
+
+                    <div className="mt-4 space-y-2.5">
+                      {/* 選項 A：服從要求（消耗 1 點 AP） */}
+                      <button
+                        type="button"
+                        onClick={() => onResolvePartnerDemand("comply")}
+                        className="group flex w-full items-start justify-between gap-3 rounded-xl border border-rose-300 bg-white/95 px-4 py-3 text-left shadow-sm transition hover:border-rose-500 hover:bg-rose-50/60"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+                            <Heart className="h-3.5 w-3.5 fill-rose-600" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-bold text-nccu-navy group-hover:text-rose-700">
+                              乖乖服從：{activePartnerDemand.complyLabel}
+                            </div>
+                            <div className="mt-0.5 text-xs text-nccu-ink-muted">
+                              消耗本學期 <strong className="text-rose-700">1 點 AP</strong>，但戀愛指數 +18（衝 70 修滿戀愛學分）
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-800">
+                          -1 AP
+                        </span>
+                      </button>
+
+                      {/* 選項 B：不服從（扣戀愛指數＋機率分手） */}
+                      <button
+                        type="button"
+                        onClick={() => onResolvePartnerDemand("refuse")}
+                        className="group flex w-full items-start justify-between gap-3 rounded-xl border border-amber-300 bg-white/95 px-4 py-3 text-left shadow-sm transition hover:border-amber-500 hover:bg-amber-50/60"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+                            <HeartCrack className="h-3.5 w-3.5" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-bold text-nccu-navy group-hover:text-amber-800">
+                              不服從：{activePartnerDemand.refuseLabel}
+                            </div>
+                            <div className="mt-0.5 text-xs text-nccu-ink-muted">
+                              不耗 AP！但戀愛指數 <strong className="text-amber-800">-22</strong>，且有{" "}
+                              <strong className="font-mono text-red-700">
+                                {Math.round(
+                                  getRefusalBreakupChance(
+                                    Math.max(0, loveProfile.affection - 22)
+                                  ) * 100
+                                )}
+                                %
+                              </strong>{" "}
+                              機率當場觸發分手！
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                          不耗 AP
+                        </span>
+                      </button>
+
+                      {/* 選項 C：直接劈腿出軌（當學期嚴重社死懲罰！） */}
+                      <button
+                        type="button"
+                        onClick={() => onResolvePartnerDemand("cheat")}
+                        className="group flex w-full items-start justify-between gap-3 rounded-xl border border-red-400/80 bg-gradient-to-r from-red-50/90 to-rose-50/90 px-4 py-3 text-left shadow-sm transition hover:border-red-600 hover:from-red-100/90 hover:to-rose-100/90"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white">
+                            <Flame className="h-3.5 w-3.5" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-black text-red-900">
+                              受夠了！直接劈腿出軌（立刻分手）
+                            </div>
+                            <div className="mt-0.5 text-xs text-red-800/90">
+                              ⚠️ 當學期重罰：遭政大交流版＆Dcard 全校炎上（社交 -30、精神 -26、荷包 -NT$3,000、GPA -0.18、強制 -1 AP 公關滅火！）
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                          嚴重重罰
+                        </span>
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* 剛剛執行完行動的輕小說即時回饋 */
+                  <AnimatePresence mode="wait">
+                    {actionFeedback ? (
+                      <motion.div
+                        key={`${actionFeedback.actionName}-${actionFeedback.text}`}
+                        initial={{ opacity: 0, scale: 0.97, y: 8 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="mt-4 rounded-2xl border border-nccu-gold/55 bg-white/90 p-4 shadow-sm"
+                      >
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 font-serif text-base font-black text-nccu-navy">
+                            <span className="text-xl">{actionFeedback.icon}</span>
+                            {actionFeedback.actionName}
+                          </span>
+                          <span className="rounded-full bg-nccu-paper-warm px-2.5 py-0.5 text-[11px] font-bold text-nccu-navy">
+                            行程已記錄
+                          </span>
+                        </div>
+                        <p className="font-serif text-sm leading-relaxed text-nccu-ink">
+                          「{actionFeedback.text}」
+                        </p>
+                        {actionFeedback.delayNotice && (
+                          <p
+                            className={`mt-2 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                              actionFeedback.delayNotice.startsWith("🚨") ||
+                              actionFeedback.delayNotice.startsWith("💔")
+                                ? "bg-red-50 text-red-800"
+                                : "bg-purple-50 text-purple-800"
+                            }`}
+                          >
+                            {actionFeedback.delayNotice}
+                          </p>
+                        )}
+                        <div className="mt-3">
+                          <DeltaChips delta={actionFeedback.delta} />
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <div className="mt-4 rounded-2xl border border-dashed border-nccu-navy/20 bg-nccu-paper/70 p-5 text-center">
+                        <p className="font-serif text-sm text-nccu-ink-muted">
+                          🌧️ 窗外又下起文山區特有的細雨。
+                          <br />
+                          從右側挑選 2 張本學期行動卡牌，大二將開放海外交換，大三將解鎖科系專屬實習與深造／國考！
+                        </p>
+                      </div>
+                    )}
+                  </AnimatePresence>
+                )}
               </div>
 
               {/* 推進至期中事件按鈕 */}
               <div className="border-t border-nccu-navy/10 pt-4">
-                {ap === 0 ? (
+                {activePartnerDemand ? (
+                  <p className="text-center text-xs font-bold text-rose-700">
+                    ⚠️ 請先決定如何處理上方另一半的突發要求，再繼續本學期行程！
+                  </p>
+                ) : ap === 0 ? (
                   <motion.button
                     type="button"
                     initial={{ scale: 0.96 }}

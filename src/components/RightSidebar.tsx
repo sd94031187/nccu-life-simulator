@@ -13,6 +13,8 @@ interface RightSidebarProps {
   subPhase: SemesterSubPhase;
   actions: SemesterAction[];
   hasExchanged?: boolean;
+  hasActivePartnerDemand?: boolean;
+  loveScandalLocked?: boolean;
   unlockedAchievementIds: string[];
   onSelectAction: (action: SemesterAction) => void;
 }
@@ -42,10 +44,12 @@ export function RightSidebar({
   subPhase,
   actions,
   hasExchanged = false,
+  hasActivePartnerDemand = false,
+  loveScandalLocked = false,
   unlockedAchievementIds,
   onSelectAction,
 }: RightSidebarProps) {
-  const canActPhase = subPhase === "planning" && ap > 0;
+  const canActPhase = subPhase === "planning" && ap > 0 && !hasActivePartnerDemand;
 
   return (
     <aside className="flex flex-col gap-4">
@@ -57,11 +61,13 @@ export function RightSidebar({
               本學期主動行動
             </h3>
             <p className="text-[11px] text-nccu-ink-muted">
-              {subPhase === "planning"
-                ? ap > 0
-                  ? "點擊卡牌消耗 1 AP 執行"
-                  : "AP 已用盡，請在中間進入事件"
-                : "事件處理完畢後開啟下學期規劃"}
+              {hasActivePartnerDemand
+                ? "⚠️ 請先在中間處理另一半突發要求！"
+                : subPhase === "planning"
+                  ? ap > 0
+                    ? "點擊卡牌消耗 1 AP 執行"
+                    : "AP 已用盡，請在中間進入事件"
+                  : "事件處理完畢後開啟下學期規劃"}
             </p>
           </div>
 
@@ -94,7 +100,10 @@ export function RightSidebar({
               Boolean(action.oncePerLife) &&
               action.id === "study-exchange" &&
               hasExchanged;
-            const canClick = canActPhase && !isLockedByGrade && !isDoneOnce;
+            const isLockedByScandal =
+              action.id === "love-credit" && loveScandalLocked;
+            const canClick =
+              canActPhase && !isLockedByGrade && !isDoneOnce && !isLockedByScandal;
 
             const keys: StatKey[] = ["gpa", "social", "money", "liver", "san"];
             const previews = keys.filter(
@@ -148,6 +157,10 @@ export function RightSidebar({
                   {isLockedByGrade ? (
                     <span className="shrink-0 rounded-md bg-nccu-navy/10 px-1.5 py-0.5 text-[10px] font-bold text-nccu-navy">
                       🔒 {action.unlockLabel}
+                    </span>
+                  ) : isLockedByScandal ? (
+                    <span className="shrink-0 rounded-md bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+                      🔥 炎上停修
                     </span>
                   ) : isDoneOnce ? (
                     <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">

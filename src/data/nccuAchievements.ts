@@ -102,8 +102,16 @@ export const NCCU_ACHIEVEMENTS: Achievement[] = [
     title: "打破指南宮魔咒",
     icon: "⛩️",
     description: "交往中攜手夜衝指南宮卻感情依舊堅如磐石，呂洞賓只能含笑送上祝福！",
-    conditionHint: "高親密度交往中登上指南宮並通過考驗",
+    conditionHint: "高戀愛指數交往中登上指南宮並通過考驗",
     rarity: "legendary",
+  },
+  {
+    id: "ach-cheating-scandal",
+    title: "政大交流版炎上主角",
+    icon: "🔥",
+    description: "受不了另一半的黏人要求而直接出軌，慘遭截圖公審引爆全校吃瓜重罰！",
+    conditionHint: "在伴侶突發要求事件中選擇直接出軌",
+    rarity: "silver",
   },
   {
     id: "ach-graduate-legend",

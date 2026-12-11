@@ -256,7 +256,7 @@ export function LeftSidebar({
 
             <div>
               <div className="mb-1 flex items-center justify-between text-[11px]">
-                <span className="font-bold text-nccu-navy">戀愛親密度</span>
+                <span className="font-bold text-nccu-navy">戀愛指數</span>
                 <span className="font-mono font-bold text-rose-600">
                   {profile.love.affection} / 100
                 </span>
@@ -269,9 +269,9 @@ export function LeftSidebar({
               </div>
               <p className="mt-1 text-[10px] text-nccu-ink-muted">
                 {profile.love.creditsEarned
-                  ? "🎉 已達標！保持穩定交往畢業可解鎖「神仙眷侶」結局（親密度≥75 可破指南宮魔咒！）"
+                  ? "🎉 已修滿戀愛學分！小心每學期伴侶突發要求（不服從扣戀愛指數且可能分手！）"
                   : profile.love.status === "dating"
-                    ? `再提升 ${Math.max(0, LOVE_CREDIT_AFFECTION_THRESHOLD - profile.love.affection)} 點親密度即修滿戀愛學分！`
+                    ? `再升 ${Math.max(0, LOVE_CREDIT_AFFECTION_THRESHOLD - profile.love.affection)} 點修滿學分｜交往中每學期將偶發伴侶黏人要求！`
                     : `目前河堤告白成功率約 ${Math.round(
                         getConfessChance(profile.love.affection, stats.social) * 100
                       )}%（可於右側發動告白）`}
@@ -280,14 +280,20 @@ export function LeftSidebar({
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50/40 px-3 py-2.5 text-[11px] leading-relaxed text-nccu-ink-muted">
-            {profile.love?.status === "broken" ? (
+            {profile.love?.hasCheated && profile.love?.status === "broken" ? (
               <>
-                才剛歷經指南宮分手魔咒洗禮……整理心情後仍可到右側重新「修戀愛學分」展開新戀情！
+                🔥 因劈腿出軌慘遭政大交流版炎上！當學期禁修戀愛學分，下學期可重新做人。
+              </>
+            ) : profile.love?.status === "broken" ? (
+              <>
+                剛歷經分手洗禮……整理心情後仍可到右側重新「修戀愛學分」展開新戀情！
               </>
             ) : (
               <>
-                條件：先透過右側「💕 修戀愛學分」邂逅心儀對象並告白脫單，將親密度衝至{" "}
+                條件：先透過右側「💕 修戀愛學分」邂逅並告白脫單，將戀愛指數衝至{" "}
                 <strong className="text-rose-700">70 以上</strong>即修滿！
+                <br />
+                交往後每學期會偶發伴侶要求（服從耗 1 AP／拒絕機率分手／出軌受當學期重罰）。
                 <br />
                 目前社交邂逅成功率：
                 <strong className="font-mono text-rose-700">

@@ -192,6 +192,8 @@ export default function HomePage() {
             subPhase={game.subPhase}
             ap={game.ap}
             canApplySecondaryDegree={game.canApplySecondaryDegree}
+            loveProfile={game.profile.love}
+            activePartnerDemand={game.activePartnerDemand}
             currentEvent={game.currentEvent}
             eventOutcome={game.eventOutcome}
             actionFeedback={game.actionFeedback}
@@ -199,6 +201,7 @@ export default function HomePage() {
             geminiConnected={geminiConnected}
             storyLog={game.storyLog}
             onOpenDoubleMajorModal={() => setShowDoubleMajorModal(true)}
+            onResolvePartnerDemand={game.resolvePartnerDemand}
             onEnterMidtermEvent={() => game.enterEventPhase("event_midterm")}
             onChooseOption={game.chooseEventOption}
             onSubmitCustomAction={game.submitCustomAction}
@@ -216,6 +219,10 @@ export default function HomePage() {
               subPhase={game.subPhase}
               actions={game.availableActions}
               hasExchanged={game.profile.hasExchanged}
+              hasActivePartnerDemand={Boolean(game.activePartnerDemand)}
+              loveScandalLocked={
+                game.profile.love?.scandalLockSemester === game.semesterIndex
+              }
               unlockedAchievementIds={game.unlockedAchievementIds}
               onSelectAction={game.performSemesterAction}
             />
