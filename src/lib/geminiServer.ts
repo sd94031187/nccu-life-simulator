@@ -1,9 +1,10 @@
 /**
  * 伺服器端 Google Gemini API 呼叫共用模組
- * 統一使用 generativelanguage.googleapis.com 並自動依序嘗試最新可用的 Gemini Flash 模型
+ * 統一使用 generativelanguage.googleapis.com，優先採用低延遲 gemini-flash-lite-latest（~1秒內回應）
+ * 並搭配單次逾時保護與多模型自動備援，避免雲端 Serverless 環境發生 504 Timeout
  */
 
-export const PRIMARY_GEMINI_MODEL = "gemini-flash-latest";
+export const PRIMARY_GEMINI_MODEL = "gemini-flash-lite-latest";
 
 export function getGeminiKeyInfo() {
   const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
@@ -13,16 +14,19 @@ export function getGeminiKeyInfo() {
   return { configured: true as const, apiKey, provider: "google-gemini" as const };
 }
 
-function getCandidateEndpoints(apiKey: string): Array<{ model: string; url: string }> {
+function getCandidateEndpoints(
+  apiKey: string
+): Array<{ model: string; url: string; timeoutMs: number }> {
   const encoded = encodeURIComponent(apiKey);
-  const models = [
-    "gemini-flash-latest",
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash",
+  const candidates = [
+    { model: "gemini-flash-lite-latest", timeoutMs: 12000 },
+    { model: "gemini-3.5-flash-lite", timeoutMs: 12000 },
+    { model: "gemini-3.1-flash-lite", timeoutMs: 12000 },
+    { model: "gemini-flash-latest", timeoutMs: 18000 },
   ];
-  return models.map((model) => ({
+  return candidates.map(({ model, timeoutMs }) => ({
     model,
+    timeoutMs,
     url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encoded}`,
   }));
 }
@@ -60,11 +64,14 @@ export async function callGeminiJson(
   const endpoints = getCandidateEndpoints(apiKey);
   let lastError = "Unknown Gemini error";
 
-  for (const { model, url } of endpoints) {
+  for (const { model, url, timeoutMs } of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
@@ -98,6 +105,8 @@ export async function callGeminiJson(
       return { ok: true, data: parsed, model };
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
