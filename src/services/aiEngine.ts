@@ -497,7 +497,7 @@ export async function fetchGeminiEndingComment(
   endingTitle: string
 ): Promise<string | null> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 18000);
+  const timeoutId = setTimeout(() => controller.abort(), 35000);
   try {
     const res = await fetch("/api/gemini/ending", {
       method: "POST",

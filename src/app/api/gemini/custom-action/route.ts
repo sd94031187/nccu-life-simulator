@@ -7,6 +7,8 @@ import {
   StatDelta,
 } from "@/types/game";
 
+export const maxDuration = 60;
+
 function clampNumber(val: unknown, min: number, max: number): number | undefined {
   if (typeof val !== "number" || Number.isNaN(val)) return undefined;
   return Math.max(min, Math.min(max, val));

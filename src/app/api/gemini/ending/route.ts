@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { callGeminiJson, getGeminiKeyInfo } from "@/lib/geminiServer";
 import { AIEndingRequest } from "@/types/game";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const keyInfo = getGeminiKeyInfo();
   if (!keyInfo.configured) {
