@@ -16,6 +16,7 @@ interface EndingModalProps {
   maxSemesters: number;
   ending: Ending;
   personalizedComment: string;
+  isEnhancingComment?: boolean;
   unlockedAchievementIds: string[];
   onRestart: () => void;
 }
@@ -27,6 +28,7 @@ export function EndingModal({
   maxSemesters,
   ending,
   personalizedComment,
+  isEnhancingComment,
   unlockedAchievementIds,
   onRestart,
 }: EndingModalProps) {
@@ -149,9 +151,17 @@ export function EndingModal({
             </div>
 
             <div className="rounded-2xl border border-nccu-gold/50 bg-white/85 p-4 text-xs leading-relaxed text-nccu-ink">
-              <span className="mb-1 block font-bold text-nccu-navy">
-                📜 政大專屬總評：
-              </span>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="font-bold text-nccu-navy">
+                  📜 政大專屬總評：
+                </span>
+                {isEnhancingComment && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-nccu-burgundy">
+                    <Sparkles className="h-3 w-3 animate-pulse" />
+                    Gemini AI 潤飾中...
+                  </span>
+                )}
+              </div>
               {personalizedComment}
             </div>
 

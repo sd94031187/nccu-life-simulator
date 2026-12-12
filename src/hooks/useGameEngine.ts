@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NCCU_ACHIEVEMENTS } from "@/data/nccuAchievements";
 import { getActionsForProfile } from "@/data/nccuActions";
 import {
@@ -21,7 +21,8 @@ import {
 import {
   evaluateCustomAction,
   fetchCampusEvent,
-  resolveGameEnding,
+  fetchGeminiEndingComment,
+  resolveLocalGameEnding,
 } from "@/services/aiEngine";
 import {
   Achievement,
@@ -170,7 +171,10 @@ export function useGameEngine() {
   const [endingResult, setEndingResult] = useState<{
     ending: Ending;
     personalizedComment: string;
+    isEnhancingComment?: boolean;
   } | null>(null);
+  const runIdRef = useRef(0);
+  const endingTriggeredRef = useRef(false);
 
   const semesterLabel = ALL_SEMESTER_LABELS[semesterIndex - 1] ?? "畢業前夕";
 
@@ -271,8 +275,11 @@ export function useGameEngine() {
       achievedIds: string[],
       counters: ActionCounters
     ) => {
-      setIsLoadingAI(true);
-      const res = await resolveGameEnding({
+      if (endingTriggeredRef.current) return;
+      endingTriggeredRef.current = true;
+      const currentRunId = runIdRef.current;
+
+      const req = {
         player: activeProfile,
         finalStats,
         semesterReached: currentSem,
@@ -280,19 +287,41 @@ export function useGameEngine() {
         triggerReason: reason,
         unlockedAchievementIds: achievedIds,
         actionCounters: counters,
-      });
+      };
+
+      // 立即同步結算並顯示結局畫面（絕不因等待 Gemini API 而卡死在遊戲畫面！）
+      const localRes = resolveLocalGameEnding(req);
+      setActivePartnerDemand(null);
+      setClownRoast(null);
+      setIsLoadingAI(false);
       setEndingResult({
-        ending: res.ending,
-        personalizedComment: res.personalizedComment,
+        ending: localRes.ending,
+        personalizedComment: localRes.personalizedComment,
+        isEnhancingComment: true,
       });
       setPhase("ending");
-      setIsLoadingAI(false);
+
+      // 背景非阻塞請 Google Gemini 潤飾專屬政大總評，完成後無縫更新
+      const aiComment = await fetchGeminiEndingComment(req, localRes.ending.title);
+      if (runIdRef.current !== currentRunId) return;
+
+      setEndingResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              personalizedComment: aiComment ?? prev.personalizedComment,
+              isEnhancingComment: false,
+            }
+          : prev
+      );
     },
     []
   );
 
   /** 開局抽卡完成後正式進入大一上學期 */
   const startNewLife = useCallback((newProfile: PlayerProfile) => {
+    runIdRef.current += 1;
+    endingTriggeredRef.current = false;
     const normalizedProfile: PlayerProfile = {
       ...newProfile,
       love: newProfile.love ?? { ...INITIAL_LOVE_PROFILE },
@@ -1302,6 +1331,32 @@ export function useGameEngine() {
   const proceedAfterEvent = useCallback(async () => {
     if (!profile || isLoadingAI) return;
 
+    if (stats.liver <= 0) {
+      await triggerEnding(
+        "early_liver",
+        stats,
+        profile,
+        semesterIndex,
+        maxSemesters,
+        unlockedAchievementIds,
+        actionCounters
+      );
+      return;
+    }
+
+    if (stats.san <= 0) {
+      await triggerEnding(
+        "early_san",
+        stats,
+        profile,
+        semesterIndex,
+        maxSemesters,
+        unlockedAchievementIds,
+        actionCounters
+      );
+      return;
+    }
+
     if (subPhase === "event_midterm") {
       await enterEventPhase("event_final");
       return;
@@ -1405,7 +1460,45 @@ export function useGameEngine() {
     unlockedAchievementIds,
   ]);
 
+  // 全域安全防線：任何途徑導致肝指數或精神狀態歸零，保證立即切入萬芳急診／指南宮結局，絕不卡住！
+  useEffect(() => {
+    if (phase !== "playing" || !profile || endingTriggeredRef.current) return;
+    if (stats.liver <= 0) {
+      void triggerEnding(
+        "early_liver",
+        stats,
+        profile,
+        semesterIndex,
+        maxSemesters,
+        unlockedAchievementIds,
+        actionCounters
+      );
+    } else if (stats.san <= 0) {
+      void triggerEnding(
+        "early_san",
+        stats,
+        profile,
+        semesterIndex,
+        maxSemesters,
+        unlockedAchievementIds,
+        actionCounters
+      );
+    }
+  }, [
+    actionCounters,
+    maxSemesters,
+    phase,
+    profile,
+    semesterIndex,
+    stats,
+    triggerEnding,
+    unlockedAchievementIds,
+  ]);
+
   const resetToIntro = useCallback(() => {
+    runIdRef.current += 1;
+    endingTriggeredRef.current = false;
+    setIsLoadingAI(false);
     setPhase("intro");
     setProfile(null);
     setEndingResult(null);

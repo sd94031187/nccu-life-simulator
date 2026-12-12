@@ -34,6 +34,12 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (game.phase === "ending") {
+      setShowDoubleMajorModal(false);
+    }
+  }, [game.phase]);
+
   const toggleBgTheme = () =>
     setBgTheme((prev) =>
       prev === "monument"
@@ -71,6 +77,7 @@ export default function HomePage() {
           maxSemesters={game.maxSemesters}
           ending={game.endingResult.ending}
           personalizedComment={game.endingResult.personalizedComment}
+          isEnhancingComment={game.endingResult.isEnhancingComment}
           unlockedAchievementIds={game.unlockedAchievementIds}
           onRestart={game.resetToIntro}
         />

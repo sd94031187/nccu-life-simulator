@@ -414,9 +414,9 @@ export async function evaluateCustomAction(
   return buildContextAwareMockResponse(request);
 }
 
-export async function resolveGameEnding(
+export function resolveLocalGameEnding(
   request: AIEndingRequest
-): Promise<AIEndingResponse> {
+): AIEndingResponse {
   const {
     triggerReason,
     finalStats,
@@ -481,33 +481,57 @@ export async function resolveGameEnding(
   const personalizedComment =
     triggerReason === "graduation"
       ? `${player.name}同學（${degreeParts.join("／")}）${milestoneNote}在政大走過充滿雨聲與笑聲的大學歲月，最終以 GPA ${finalStats.gpa.toFixed(2)}、存款 NT$${finalStats.money.toLocaleString()} 與 ${unlockedAchievementIds.length} 枚政大徽章光榮畢業！`
-      : `${player.name}同學（${degreeParts.join("／")}）勇闖政大，可惜在第 ${request.semesterReached} 學期因身心臨界而提早觸發特殊結局。休息是為了走更長遠的指南路！`;
-
-  try {
-    const res = await fetch("/api/gemini/ending", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...request, endingTitle: ending.title }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.configured && typeof data?.personalizedComment === "string") {
-        return {
-          source: "gemini",
-          ending,
-          personalizedComment: data.personalizedComment,
-        };
-      }
-    }
-  } catch {
-    // 離線或未設定金鑰時使用本地評語
-  }
+      : triggerReason === "early_liver"
+        ? `${player.name}同學（${degreeParts.join("／")}）勇闖政大，可惜在第 ${request.semesterReached} 學期因長期爆肝過勞、肝指數歸零，被救護車一路鳴笛急送萬芳醫院急診室吊點滴。健康永遠比學分重要，養好身體再戰指南路！`
+        : `${player.name}同學（${degreeParts.join("／")}）勇闖政大，可惜在第 ${request.semesterReached} 學期因精神狀態徹底歸零，獨自登上指南宮看破紅塵。休息是為了走更長遠的指南路！`;
 
   return {
     source: "mock",
     ending,
     personalizedComment,
   };
+}
+
+export async function fetchGeminiEndingComment(
+  request: AIEndingRequest,
+  endingTitle: string
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 18000);
+  try {
+    const res = await fetch("/api/gemini/ending", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...request, endingTitle }),
+      signal: controller.signal,
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.configured && typeof data?.personalizedComment === "string") {
+        return data.personalizedComment;
+      }
+    }
+  } catch {
+    // 逾時、離線或未設定金鑰時保留本地總評
+  } finally {
+    clearTimeout(timeoutId);
+  }
+  return null;
+}
+
+export async function resolveGameEnding(
+  request: AIEndingRequest
+): Promise<AIEndingResponse> {
+  const local = resolveLocalGameEnding(request);
+  const aiComment = await fetchGeminiEndingComment(request, local.ending.title);
+  if (aiComment) {
+    return {
+      source: "gemini",
+      ending: local.ending,
+      personalizedComment: aiComment,
+    };
+  }
+  return local;
 }
 
 export function buildGeminiCustomActionPrompt(req: AICustomActionRequest): string {
